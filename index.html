@@ -1,0 +1,2704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CTP Mastery Arena — FY B.Tech CSE (AIML) 330 Practicals &amp; C++ IDE</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-main: #f4f7fb;
+      --bg-card: #ffffff;
+      --bg-elevated: #eef2f7;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent-primary: #4f46e5;
+      --accent-secondary: #0891b2;
+      --border-subtle: rgba(15, 23, 42, 0.10);
+    }
+    body.theme-matrix {
+      --bg-main: #ecfdf5;
+      --bg-card: #ffffff;
+      --bg-elevated: #d1fae5;
+      --accent-primary: #059669;
+      --accent-secondary: #0d9488;
+    }
+    body.theme-royal {
+      --bg-main: #faf5ff;
+      --bg-card: #ffffff;
+      --bg-elevated: #f3e8ff;
+      --accent-primary: #d97706;
+      --accent-secondary: #9333ea;
+    }
+    body.theme-solar {
+      --bg-main: #f0f9ff;
+      --bg-card: #ffffff;
+      --bg-elevated: #e0f2fe;
+      --accent-primary: #0284c7;
+      --accent-secondary: #e11d48;
+    }
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    /* Light-mode readability overrides for dark-authored utility classes */
+    .text-white { color: #0f172a !important; }
+    .btn-primary, .btn-primary *, .bg-indigo-600, .bg-indigo-600 *, .bg-emerald-600, .bg-emerald-600 * { color: #ffffff !important; }
+    .text-slate-300 { color: #334155 !important; }
+    .text-slate-400 { color: #475569 !important; }
+    .text-slate-500 { color: #64748b !important; }
+    .bg-slate-900, .bg-slate-900\/90, .bg-slate-900\/80 { background-color: #f1f5f9 !important; }
+    .bg-slate-800, .bg-slate-800\/80, .bg-slate-800\/70 { background-color: #e2e8f0 !important; color: #1e293b !important; }
+    .border-slate-800, .border-slate-800\/80, .border-slate-700 { border-color: #cbd5e1 !important; }
+    .text-amber-300 { color: #b45309 !important; }
+    .text-cyan-300, .text-cyan-400 { color: #0e7490 !important; }
+    .text-indigo-300, .text-indigo-400 { color: #4338ca !important; }
+    .text-emerald-300, .text-emerald-400 { color: #047857 !important; }
+    .text-pink-300, .text-pink-400 { color: #be185d !important; }
+    .text-violet-400 { color: #6d28d9 !important; }
+    .text-orange-400 { color: #c2410c !important; }
+    /* Keep IDE editor & console crisp dark for comfortable coding */
+    .ide-dark-panel { background-color: #0f172a !important; color: #e2e8f0 !important; border-color: #1e293b !important; }
+    .ide-dark-panel .text-emerald-300 { color: #6ee7b7 !important; }
+    .ide-dark-panel .text-rose-300 { color: #fda4af !important; }
+    .ide-dark-panel .text-cyan-300 { color: #67e8f9 !important; }
+    .ide-dark-panel .text-amber-300 { color: #fcd34d !important; }
+    .ide-dark-panel .text-slate-300, .ide-dark-panel .text-slate-200 { color: #e2e8f0 !important; }
+    .ide-dark-panel .text-slate-500 { color: #94a3b8 !important; }
+    .card-surface {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+    }
+    .elevated-surface {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: #fff;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.1);
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+
+    .editor-wrap {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      position: relative;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+    .line-numbers {
+      user-select: none;
+      text-align: right;
+      padding: 12px 10px 12px 6px;
+      color: #64748b;
+      background: rgba(15, 23, 42, 0.65);
+      border-right: 1px solid rgba(148, 163, 184, 0.12);
+      overflow: hidden;
+    }
+    .line-num-row {
+      height: 21.6px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+    .line-num-row.active-debug {
+      background: rgba(234, 179, 8, 0.25);
+      color: #fde047;
+      font-weight: 700;
+      margin: 0 -10px 0 -6px;
+      padding: 0 10px 0 6px;
+      border-left: 3px solid #eab308;
+    }
+    .line-num-row.error-line {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+      font-weight: 700;
+    }
+    #code-editor {
+      background: transparent;
+      color: #e2e8f0;
+      padding: 12px 14px;
+      border: none;
+      outline: none;
+      resize: none;
+      width: 100%;
+      min-height: 360px;
+      line-height: 1.6;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      tab-size: 2;
+      white-space: pre;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500/30">
+
+  <!-- TOP GAME HUD -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 border-b border-slate-200 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl btn-primary flex items-center justify-center shadow-lg shadow-indigo-500/20 font-extrabold text-lg">
+          <i data-lucide="cpu" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight text-white">CTP Mastery Arena</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">FY B.Tech CSE (AIML)</span>
+          </div>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span id="hud-level-badge" class="text-xs font-bold text-cyan-400">LVL 1 • Syntax Novice</span>
+            <div class="w-24 sm:w-32 h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="hud-xp-bar" class="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <span id="hud-xp-text" class="text-[11px] text-slate-400 font-mono">0/100 XP</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800 order-3 lg:order-2 w-full lg:w-auto overflow-x-auto">
+        <button data-tab="roadmap" class="nav-tab flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white">
+          <i data-lucide="map" class="w-4 h-4"></i>
+          <span>Roadmap</span>
+        </button>
+        <button data-tab="practicals" class="nav-tab flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white">
+          <i data-lucide="list-checks" class="w-4 h-4"></i>
+          <span>Practicals 330</span>
+        </button>
+        <button data-tab="ide" class="nav-tab flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white">
+          <i data-lucide="terminal" class="w-4 h-4"></i>
+          <span>C++ Runner &amp; Debug</span>
+        </button>
+        <button data-tab="tutor" class="nav-tab flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white">
+          <i data-lucide="bot" class="w-4 h-4"></i>
+          <span>AI Tutor</span>
+        </button>
+        <button data-tab="leaderboard" class="nav-tab flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span>Leaderboard</span>
+        </button>
+        <button data-tab="rewards" class="nav-tab flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white">
+          <i data-lucide="trophy" class="w-4 h-4"></i>
+          <span>Rewards &amp; Shop</span>
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2 order-2 lg:order-3">
+        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-orange-500/10 border border-orange-500/30" title="Daily Coding Streak">
+          <span class="text-sm">🔥</span>
+          <span id="hud-streak" class="font-mono font-bold text-sm text-orange-600">1d</span>
+        </div>
+        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30" title="Coins earned by completing practicals">
+          <span class="text-sm">🪙</span>
+          <span id="hud-coins" class="font-mono font-bold text-sm text-amber-300">0</span>
+        </div>
+        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30" title="Diamonds earned by leveling up &amp; mastering units">
+          <span class="text-sm">💎</span>
+          <span id="hud-diamonds" class="font-mono font-bold text-sm text-cyan-300">0</span>
+        </div>
+        <div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30" title="Completed Practicals">
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+          <span id="hud-completed" class="font-mono font-bold text-sm text-emerald-300">0/330</span>
+        </div>
+        <button id="account-btn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-xs font-semibold text-indigo-800" title="Student Account">
+          <span id="hud-account-avatar">🧑‍💻</span>
+          <span id="hud-account-name" class="hidden sm:inline max-w-[90px] truncate">Guest Dev</span>
+        </button>
+        <button id="sound-toggle" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60" title="Toggle Arcade Sound FX">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 py-5">
+
+    <!-- ==================== TAB 1: ROADMAP ==================== -->
+    <section id="tab-roadmap" class="tab-panel space-y-6">
+      <div class="card-surface rounded-2xl p-5 sm:p-7 relative overflow-hidden">
+        <div class="absolute -right-16 -top-16 w-64 h-64 bg-indigo-600/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-16 -bottom-16 w-64 h-64 bg-cyan-600/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-2.5 max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Complete CTP Practical Mastery Roadmap — 330 Quests</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+              Level Up from C/C++ Novice to AIML Problem Solver
+            </h2>
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+              Master the <strong>7-step engineering cycle</strong> on all <strong>330 practicals</strong>—understand IPO, design algorithms, write &amp; debug C++ code in the live runner, earn <strong>Coins 🪙</strong> per program, and unlock <strong>Diamonds 💎</strong> as you climb Developer Levels!
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="switchTab('practicals')" class="btn-primary px-4 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 shadow-lg shadow-indigo-500/20">
+                <i data-lucide="swords" class="w-4 h-4"></i>
+                <span>Enter Practicals 330 Arena</span>
+              </button>
+              <button onclick="openNextPractical()" class="px-4 py-2.5 rounded-xl font-semibold text-sm bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 flex items-center gap-2">
+                <i data-lucide="play" class="w-4 h-4 text-emerald-400"></i>
+                <span id="next-quest-btn-label">Start Practical #1</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3 shrink-0">
+            <div class="elevated-surface rounded-xl p-3.5 text-center">
+              <div class="text-2xl font-extrabold text-white font-mono">330</div>
+              <div class="text-xs text-slate-400 mt-0.5">Core Challenges</div>
+            </div>
+            <div class="elevated-surface rounded-xl p-3.5 text-center">
+              <div class="text-2xl font-extrabold text-cyan-400 font-mono">5 + 2</div>
+              <div class="text-xs text-slate-400 mt-0.5">Units &amp; AIML/DSA</div>
+            </div>
+            <div class="elevated-surface rounded-xl p-3.5 text-center">
+              <div class="text-2xl font-extrabold text-amber-400 font-mono" id="stat-coins-total">0</div>
+              <div class="text-xs text-slate-400 mt-0.5">Coins Earned 🪙</div>
+            </div>
+            <div class="elevated-surface rounded-xl p-3.5 text-center">
+              <div class="text-2xl font-extrabold text-indigo-400 font-mono" id="stat-streak">0</div>
+              <div class="text-xs text-slate-400 mt-0.5">Quests Cleared</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAILY STREAK SECTION -->
+      <div class="card-surface rounded-2xl p-5 border-orange-200 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center text-3xl shadow-md">🔥</div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-lg font-extrabold text-white">Daily Coding Streak: <span id="streak-days-text" class="text-orange-600">1 Day</span></h3>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 font-semibold">Best: <span id="streak-best-text">1</span>d</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">Solve at least 1 practical every day to keep your flame alive and earn daily streak bonus coins!</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div id="streak-week-days" class="flex items-center gap-1.5"></div>
+            <button id="claim-daily-streak-btn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-orange-500 hover:bg-orange-600 text-white shadow-sm">
+              Claim Daily Check-in (+15 🪙)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-surface rounded-2xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="compass" class="w-5 h-5 text-cyan-400"></i>
+              <span>How You Will Practise Every Problem (7-Step Mastery Cycle)</span>
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Every practical in the 330 Arena includes its own tailored IPO, Algorithm, Pseudocode &amp; C++ Test Cases.</p>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">C++ Syntax + C Concepts</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5">
+          <div class="elevated-surface rounded-xl p-3">
+            <div class="text-xs font-bold text-indigo-400 mb-1">1. Understand</div>
+            <p class="text-xs text-slate-300">Identify given inputs &amp; required output.</p>
+          </div>
+          <div class="elevated-surface rounded-xl p-3">
+            <div class="text-xs font-bold text-cyan-400 mb-1">2. Identify IPO</div>
+            <p class="text-xs text-slate-300">Map Input &rarr; Process &rarr; Output clearly.</p>
+          </div>
+          <div class="elevated-surface rounded-xl p-3">
+            <div class="text-xs font-bold text-emerald-400 mb-1">3. Algorithm</div>
+            <p class="text-xs text-slate-300">Break logic into numbered steps.</p>
+          </div>
+          <div class="elevated-surface rounded-xl p-3">
+            <div class="text-xs font-bold text-amber-400 mb-1">4. Pseudocode</div>
+            <p class="text-xs text-slate-300">Plan flowcharts &amp; control flow first.</p>
+          </div>
+          <div class="elevated-surface rounded-xl p-3">
+            <div class="text-xs font-bold text-pink-400 mb-1">5. Write Code</div>
+            <p class="text-xs text-slate-300">Implement with C++ <code class="text-pink-300">cin/cout</code>.</p>
+          </div>
+          <div class="elevated-surface rounded-xl p-3">
+            <div class="text-xs font-bold text-violet-400 mb-1">6. Test Cases</div>
+            <p class="text-xs text-slate-300">Verify normal, edge &amp; invalid inputs.</p>
+          </div>
+          <div class="elevated-surface rounded-xl p-3">
+            <div class="text-xs font-bold text-orange-400 mb-1">7. Debug &amp; Optimize</div>
+            <p class="text-xs text-slate-300">Step through variables &amp; fix bugs.</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
+          <i data-lucide="layers" class="w-5 h-5 text-indigo-400"></i>
+          <span>Syllabus Units &amp; Mastery Tracks (Click any Unit to Jump In)</span>
+        </h3>
+        <div id="units-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PRACTICALS 330 ==================== -->
+    <section id="tab-practicals" class="tab-panel hidden space-y-4">
+      <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
+              <i data-lucide="flame" class="w-5 h-5 text-amber-400"></i>
+              <span>Practicals 330 — Complete Mastery Quest Bank</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400">Select any practical to study how it works (IPO, Algorithm, Pseudocode) and solve it in the C++ Code Runner to earn Coins &amp; XP.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="filtered-count-badge" class="text-xs font-mono px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">Showing 330 / 330</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="filter-search" type="text" placeholder="Search #no or keyword (e.g. prime, 289)..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <select id="filter-unit" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500">
+            <option value="all">All Units (1–330)</option>
+            <option value="Unit 1">Unit 1: Fundamentals (1–50)</option>
+            <option value="Unit 2">Unit 2: Control Statements (51–120)</option>
+            <option value="Unit 3">Unit 3: Arrays, Strings &amp; Functions (121–195)</option>
+            <option value="Unit 4">Unit 4: Pointers &amp; Memory (196–225)</option>
+            <option value="Unit 5">Unit 5: OOP in C++ (226–260)</option>
+            <option value="Mini-Projects">Level 4: Integrated Mini-Projects (261–280)</option>
+            <option value="AIML">Level 5: AIML Practicals (281–300)</option>
+            <option value="Expert DSA">Expert Challenges &amp; DSA (301–330)</option>
+          </select>
+          <select id="filter-level" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500">
+            <option value="all">All Difficulty Levels</option>
+            <option value="Level 1">Level 1 — Beginner</option>
+            <option value="Level 2">Level 2 — Intermediate</option>
+            <option value="Level 3">Level 3 — Advanced</option>
+            <option value="Level 4">Level 4 — Expert / Projects</option>
+            <option value="Level 5">Level 5 — AIML Specialization</option>
+            <option value="Expert">Expert — DSA &amp; Algorithms</option>
+          </select>
+          <select id="filter-status" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500">
+            <option value="all">All Status</option>
+            <option value="pending">Pending Quests</option>
+            <option value="completed">Completed Quests</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="practicals-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- ==================== TAB 3: C++ RUNNER & DEBUGGER ==================== -->
+    <section id="tab-ide" class="tab-panel hidden space-y-4">
+      <div class="card-surface rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div id="ide-quest-badge" class="px-3 py-1.5 rounded-xl bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 font-mono font-bold text-sm shrink-0">
+            #1
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="ide-quest-title" class="font-bold text-base sm:text-lg text-white">Print Hello World.</h2>
+              <span id="ide-quest-meta" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Unit 1 • Level 1 • +25 🪙</span>
+            </div>
+            <p id="ide-quest-desc" class="text-xs text-slate-400 mt-0.5">Understand the problem, review the 7-step logic guide, write C++ code, compile, debug, and claim your reward.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="ask-tutor-from-ide-btn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 flex items-center gap-1.5">
+            <i data-lucide="bot" class="w-4 h-4"></i>
+            <span>Ask AI Tutor</span>
+          </button>
+          <button id="toggle-guide-btn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 flex items-center gap-1.5">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>7-Step "How It Comes" Guide</span>
+          </button>
+          <button id="prev-quest-btn" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700" title="Previous Practical">&larr; Prev</button>
+          <button id="next-quest-btn" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700" title="Next Practical">Next &rarr;</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <div id="ide-guide-panel" class="xl:col-span-4 card-surface rounded-2xl p-4 space-y-3 max-h-[760px] overflow-y-auto">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+            <h3 class="font-bold text-sm text-cyan-300 flex items-center gap-1.5">
+              <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+              <span>Learn How It Comes (7-Step Guide)</span>
+            </h3>
+            <button id="load-starter-btn" class="text-xs px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold">
+              Load C++ Template
+            </button>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="elevated-surface rounded-xl p-3">
+              <div class="font-bold text-indigo-300 mb-1">1. Problem &amp; Concept</div>
+              <p id="guide-understand" class="text-slate-300 leading-relaxed"></p>
+            </div>
+            <div class="elevated-surface rounded-xl p-3">
+              <div class="font-bold text-cyan-300 mb-1">2. IPO Breakdown (Input &rarr; Process &rarr; Output)</div>
+              <div id="guide-ipo" class="space-y-1 text-slate-300"></div>
+            </div>
+            <div class="elevated-surface rounded-xl p-3">
+              <div class="font-bold text-emerald-300 mb-1">3. Algorithm</div>
+              <ol id="guide-algo" class="list-decimal list-inside space-y-1 text-slate-300"></ol>
+            </div>
+            <div class="elevated-surface rounded-xl p-3">
+              <div class="font-bold text-amber-300 mb-1">4. Pseudocode &amp; C Equivalent</div>
+              <pre id="guide-pseudo" class="font-mono text-[11px] text-amber-100/90 whitespace-pre-wrap bg-slate-950/60 p-2 rounded-lg border border-slate-800"></pre>
+              <p id="guide-c-note" class="text-slate-400 mt-1.5 italic"></p>
+            </div>
+            <div class="elevated-surface rounded-xl p-3">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-pink-300">5. Sample Test Case</span>
+                <button id="apply-sample-input-btn" class="text-[11px] text-pink-300 hover:underline">Use in Stdin &rarr;</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2 font-mono text-[11px]">
+                <div class="bg-slate-950/70 p-2 rounded border border-slate-800">
+                  <div class="text-slate-500 mb-0.5">Sample Input:</div>
+                  <div id="guide-sample-in" class="text-slate-200 whitespace-pre-wrap"></div>
+                </div>
+                <div class="bg-slate-950/70 p-2 rounded border border-slate-800">
+                  <div class="text-slate-500 mb-0.5">Expected Output:</div>
+                  <div id="guide-sample-out" class="text-emerald-300 whitespace-pre-wrap"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="ide-editor-col" class="xl:col-span-8 flex flex-col gap-4">
+          <div class="card-surface rounded-2xl overflow-hidden flex flex-col">
+            <div class="bg-slate-900/90 border-b border-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono text-slate-300 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">main.cpp</span>
+                <select id="compiler-engine" class="text-xs bg-slate-800 text-cyan-300 border border-slate-700 rounded-lg px-2 py-1 focus:outline-none">
+                  <option value="vm">Built-in C++ VM + Debugger</option>
+                  <option value="cloud">Cloud GCC (Wandbox + VM Fallback)</option>
+                </select>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="btn-compile" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1">
+                  <i data-lucide="hammer" class="w-3.5 h-3.5 text-amber-400"></i>
+                  <span>Compile</span>
+                </button>
+                <button id="btn-run" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1 shadow">
+                  <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                  <span>Run Code</span>
+                </button>
+                <button id="btn-debug-start" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 flex items-center gap-1">
+                  <i data-lucide="bug" class="w-3.5 h-3.5"></i>
+                  <span>Debug</span>
+                </button>
+                <button id="btn-debug-step" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center gap-1">
+                  <i data-lucide="step-forward" class="w-3.5 h-3.5"></i>
+                  <span>Step</span>
+                </button>
+                <button id="btn-debug-stop" class="hidden px-2 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40">
+                  Stop
+                </button>
+                <button id="btn-reset-code" class="px-2 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white bg-slate-800/70" title="Reset to Starter Template">
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="editor-wrap ide-dark-panel bg-[#0b101b]">
+              <div id="line-numbers" class="line-numbers"></div>
+              <textarea id="code-editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+            </div>
+
+            <div class="bg-slate-900/80 border-t border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div id="compiler-status-bar" class="text-xs font-mono text-slate-400 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-slate-500"></span>
+                <span>Ready to compile &amp; run C++</span>
+              </div>
+              <button id="btn-complete-quest" class="btn-primary px-4 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-indigo-500/20">
+                <i data-lucide="award" class="w-4 h-4"></i>
+                <span id="complete-btn-text">Submit &amp; Claim +25 🪙</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div class="md:col-span-4 card-surface rounded-2xl p-3 flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">Program Input (cin / stdin)</span>
+                <button id="clear-stdin-btn" class="text-[11px] text-slate-500 hover:text-slate-300">Clear</button>
+              </div>
+              <textarea id="stdin-input" rows="5" placeholder="Enter space or newline-separated inputs for cin >> ..." class="ide-dark-panel flex-1 w-full bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 font-mono text-xs text-slate-200 focus:outline-none focus:border-cyan-500 resize-none"></textarea>
+            </div>
+
+            <div class="md:col-span-4 card-surface rounded-2xl p-3 flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Output &amp; Compiler Log</span>
+                <button id="clear-output-btn" class="text-[11px] text-slate-500 hover:text-slate-300">Clear</button>
+              </div>
+              <pre id="console-output" class="ide-dark-panel flex-1 min-h-[120px] max-h-[200px] overflow-y-auto bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 font-mono text-xs text-emerald-300 whitespace-pre-wrap">Click "Run Code" to execute your C++ program...</pre>
+            </div>
+
+            <div class="md:col-span-4 card-surface rounded-2xl p-3 flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1">
+                  <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+                  <span>Debugger Memory Watch</span>
+                </span>
+                <span id="debug-line-badge" class="text-[11px] font-mono text-slate-500">Idle</span>
+              </div>
+              <div class="ide-dark-panel flex-1 min-h-[120px] max-h-[200px] overflow-y-auto bg-slate-950/80 border border-slate-800 rounded-xl p-2">
+                <table class="w-full text-left font-mono text-[11px]">
+                  <thead>
+                    <tr class="text-slate-500 border-b border-slate-800">
+                      <th class="pb-1">Var</th>
+                      <th class="pb-1">Value</th>
+                      <th class="pb-1">Addr</th>
+                    </tr>
+                  </thead>
+                  <tbody id="debug-watch-body" class="text-slate-300">
+                    <tr><td colspan="3" class="py-3 text-center text-slate-500">Click "Debug" to inspect variables</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: AI TUTOR (DOUBT SOLVER) ==================== -->
+    <section id="tab-tutor" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Context & Quick Doubts -->
+        <div class="lg:col-span-4 card-surface rounded-2xl p-4 space-y-4">
+          <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+            <div class="w-10 h-10 rounded-xl btn-primary flex items-center justify-center text-lg shadow">🤖</div>
+            <div>
+              <h2 class="font-bold text-base text-white">CTP AI Doubt Tutor</h2>
+              <p class="text-xs text-slate-400">Discuss any C/C++ code, error, logic, or AIML concept.</p>
+            </div>
+          </div>
+
+          <div class="elevated-surface rounded-xl p-3 space-y-1.5 text-xs">
+            <div class="font-bold text-indigo-400">Active Context</div>
+            <div id="tutor-context-title" class="font-semibold text-white">Practical #1: Print Hello World.</div>
+            <button id="tutor-attach-code-btn" class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold text-[11px]">
+              <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+              <span>Analyze My Current Editor Code</span>
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Quick Doubt Prompts</div>
+            <button onclick="sendTutorQuickPrompt('Explain the logic and IPO of my active practical step-by-step')" class="w-full text-left px-3 py-2 rounded-xl elevated-surface hover:border-indigo-400 text-xs font-medium text-slate-300">
+              💡 Explain logic &amp; IPO of active practical
+            </button>
+            <button onclick="sendTutorQuickPrompt('Check my current code for common C++ syntax or logic bugs')" class="w-full text-left px-3 py-2 rounded-xl elevated-surface hover:border-indigo-400 text-xs font-medium text-slate-300">
+              🐛 Debug &amp; review my current code
+            </button>
+            <button onclick="sendTutorQuickPrompt('How do pointers and memory addresses work in C++?')" class="w-full text-left px-3 py-2 rounded-xl elevated-surface hover:border-indigo-400 text-xs font-medium text-slate-300">
+              🧭 Explain Pointers &amp; Addresses (&amp;, *)
+            </button>
+            <button onclick="sendTutorQuickPrompt('Explain OOP classes, objects, and inheritance with an example')" class="w-full text-left px-3 py-2 rounded-xl elevated-surface hover:border-indigo-400 text-xs font-medium text-slate-300">
+              🏛️ Explain OOP (Classes &amp; Inheritance)
+            </button>
+            <button onclick="sendTutorQuickPrompt('How does the Perceptron / AIML practical connect to real AI?')" class="w-full text-left px-3 py-2 rounded-xl elevated-surface hover:border-indigo-400 text-xs font-medium text-slate-300">
+              🤖 How do AIML practicals work?
+            </button>
+          </div>
+        </div>
+
+        <!-- Chat Window -->
+        <div class="lg:col-span-8 card-surface rounded-2xl flex flex-col h-[620px] overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <span class="font-bold text-sm text-white">Interactive Doubt Discussion</span>
+            </div>
+            <button id="clear-tutor-chat-btn" class="text-xs text-slate-400 hover:text-rose-600">Clear Chat</button>
+          </div>
+
+          <div id="tutor-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/70"></div>
+
+          <form id="tutor-form" class="p-3 border-t border-slate-800 bg-white flex gap-2">
+            <input id="tutor-input" type="text" placeholder="Ask any doubt (e.g. 'Why is my loop infinite?', 'Explain recursion', 'What is cin?')..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-sm text-slate-900 placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+            <button type="submit" class="btn-primary px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-1.5">
+              <span>Ask</span>
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: LEADERBOARD ==================== -->
+    <section id="tab-leaderboard" class="tab-panel hidden space-y-5">
+      <div class="card-surface rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
+            <i data-lucide="crown" class="w-5 h-5 text-amber-500"></i>
+            <span>Student Arena Leaderboard</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Live rankings across all personal student profiles—compete for top Streak, Coins, Diamonds &amp; Overall Mastery.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openAccountModal()" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>Add / Switch Student</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Section 1: Most Streak -->
+        <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+            <h3 class="font-bold text-base text-white flex items-center gap-2">
+              <span>🔥</span>
+              <span>Top Coding Streaks</span>
+            </h3>
+            <span class="text-xs font-semibold text-orange-600 bg-orange-50 px-2.5 py-0.5 rounded-full border border-orange-200">Streak Days</span>
+          </div>
+          <div id="lb-streak-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Section 2: Most Coins -->
+        <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+            <h3 class="font-bold text-base text-white flex items-center gap-2">
+              <span>🪙</span>
+              <span>Top Coin Collectors</span>
+            </h3>
+            <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">Total Coins</span>
+          </div>
+          <div id="lb-coins-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Section 3: Most Diamonds -->
+        <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+            <h3 class="font-bold text-base text-white flex items-center gap-2">
+              <span>💎</span>
+              <span>Top Diamond Masters</span>
+            </h3>
+            <span class="text-xs font-semibold text-cyan-700 bg-cyan-50 px-2.5 py-0.5 rounded-full border border-cyan-200">Total Diamonds</span>
+          </div>
+          <div id="lb-diamonds-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Section 4: Overall Mastery (All Combined) -->
+        <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+            <h3 class="font-bold text-base text-white flex items-center gap-2">
+              <span>🏆</span>
+              <span>Overall Mastery (All-Rounder)</span>
+            </h3>
+            <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200">Solved + Level + Rewards</span>
+          </div>
+          <div id="lb-overall-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: REWARDS & SHOP ==================== -->
+    <section id="tab-rewards" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="card-surface rounded-2xl p-5 space-y-4">
+          <div class="flex items-center gap-3">
+            <div id="profile-avatar" class="w-14 h-14 rounded-2xl btn-primary flex items-center justify-center text-2xl shadow-lg">🧑‍💻</div>
+            <div>
+              <div id="profile-rank" class="font-extrabold text-lg text-white">Level 1: Syntax Novice</div>
+              <div class="text-xs text-slate-400">Complete programs for Coins 🪙 &amp; Level Up for Diamonds 💎</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="elevated-surface rounded-xl p-3">
+              <div class="text-xs text-slate-400">Wallet Coins</div>
+              <div class="text-xl font-extrabold text-amber-300 font-mono mt-0.5">🪙 <span id="shop-coins">0</span></div>
+            </div>
+            <div class="elevated-surface rounded-xl p-3">
+              <div class="text-xs text-slate-400">Mastery Diamonds</div>
+              <div class="text-xl font-extrabold text-cyan-300 font-mono mt-0.5">💎 <span id="shop-diamonds">0</span></div>
+            </div>
+          </div>
+          <div class="elevated-surface rounded-xl p-3 text-xs text-slate-300 space-y-1">
+            <div class="font-bold text-white">Diamond Bonus Rules:</div>
+            <div>&bull; Every Level Up: <strong>+2 💎</strong> (Levels 5, 10, 15, 20 give <strong>+5 💎</strong>)</div>
+            <div>&bull; Complete any full Unit: <strong>+10 💎</strong></div>
+            <div>&bull; Complete all 330 Practicals: <strong>+50 💎</strong></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 card-surface rounded-2xl p-5">
+          <h3 class="font-bold text-base text-white mb-3 flex items-center gap-2">
+            <i data-lucide="medal" class="w-5 h-5 text-amber-400"></i>
+            <span>Mastery Badges &amp; Milestones</span>
+          </h3>
+          <div id="badges-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+      <div class="card-surface rounded-2xl p-5">
+        <h3 class="font-bold text-base text-white mb-1 flex items-center gap-2">
+          <i data-lucide="shopping-bag" class="w-5 h-5 text-cyan-400"></i>
+          <span>Developer Arena Shop (Spend Coins &amp; Diamonds)</span>
+        </h3>
+        <p class="text-xs text-slate-400 mb-4">Unlock custom IDE themes and developer avatars as you progress through the 330 practicals.</p>
+        <div id="shop-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- STUDENT ACCOUNT MODAL -->
+  <div id="account-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-surface rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-bold text-lg text-white flex items-center gap-2">
+          <i data-lucide="user-circle" class="w-5 h-5 text-indigo-400"></i>
+          <span>Student Account &amp; Profile</span>
+        </h3>
+        <button id="close-account-modal" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500">✕</button>
+      </div>
+
+      <form id="account-form" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Student Name</label>
+          <input id="acc-name" type="text" required placeholder="e.g. Aarav Sharma" class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-300 text-slate-900 focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Roll / PRN No.</label>
+            <input id="acc-roll" type="text" placeholder="e.g. AIML-042" class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-300 text-slate-900 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Branch</label>
+            <input id="acc-branch" type="text" value="FY B.Tech CSE (AIML)" class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-300 text-slate-900 focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">College / Institute</label>
+          <input id="acc-college" type="text" placeholder="Your Engineering College" class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-300 text-slate-900 focus:outline-none focus:border-indigo-500" />
+        </div>
+        <button type="submit" class="w-full btn-primary py-2.5 rounded-xl font-bold text-sm">Save &amp; Activate Student Profile</button>
+      </form>
+
+      <div id="saved-accounts-section" class="border-t border-slate-800 pt-3 space-y-2">
+        <div class="text-xs font-bold text-slate-400 uppercase">Switch Saved Account</div>
+        <div id="saved-accounts-list" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const UNIT_META = [
+      { id: 'Unit 1', title: 'UNIT 1 — Programming Fundamentals', range: [1, 50], desc: 'Variables, data types, operators, expressions, algorithms, flowcharts & IPO.', color: 'from-indigo-500 to-blue-500' },
+      { id: 'Unit 2', title: 'UNIT 2 — Control Statements', range: [51, 120], desc: 'if-else, switch, ternary, loops (for, while, do-while), nested patterns & logic.', color: 'from-cyan-500 to-teal-500' },
+      { id: 'Unit 3', title: 'UNIT 3 — Arrays, Strings & Functions', range: [121, 195], desc: '1D & 2D arrays, matrices, string manipulation, modular functions & recursion.', color: 'from-emerald-500 to-green-500' },
+      { id: 'Unit 4', title: 'UNIT 4 — Pointers & Dynamic Memory', range: [196, 225], desc: 'Addresses, dereferencing, pointer arithmetic, malloc/calloc/realloc/free & new/delete.', color: 'from-amber-500 to-orange-500' },
+      { id: 'Unit 5', title: 'UNIT 5 — Object-Oriented Programming', range: [226, 260], desc: 'Classes, objects, encapsulation, constructors, inheritance, polymorphism & abstraction.', color: 'from-pink-500 to-rose-500' },
+      { id: 'Mini-Projects', title: 'Level 4 — Integrated Mini-Projects', range: [261, 280], desc: 'Real-world systems: Student, Payroll, ATM, Library, Cart, Banking, Quiz & more.', color: 'from-violet-500 to-purple-500' },
+      { id: 'AIML', title: 'Level 5 — AIML Practicals', range: [281, 300], desc: 'Digit analyzer, sentiment counter, perceptron, linear regression, KNN & confusion matrix.', color: 'from-fuchsia-500 to-pink-500' },
+      { id: 'Expert DSA', title: 'Expert — DSA & Algorithms', range: [301, 330], desc: 'Sorting, linked lists, stacks, queues, BST, graphs, BFS/DFS, Dijkstra & backtracking.', color: 'from-red-500 to-amber-500' }
+    ];
+
+    const RAW_TITLES = [
+      "Print Hello World.",
+      "Print your name, branch and college details.",
+      "Add two integers.",
+      "Subtract two numbers.",
+      "Multiply two numbers.",
+      "Divide two numbers.",
+      "Calculate the remainder of two numbers.",
+      "Calculate the square of a number.",
+      "Calculate the cube of a number.",
+      "Calculate the area of a rectangle.",
+      "Calculate the area of a circle.",
+      "Calculate the area of a triangle.",
+      "Calculate the perimeter of a rectangle.",
+      "Convert Celsius to Fahrenheit.",
+      "Convert Fahrenheit to Celsius.",
+      "Convert kilometres into metres and centimetres.",
+      "Calculate simple interest.",
+      "Calculate compound interest.",
+      "Calculate the average of five numbers.",
+      "Swap two variables using a temporary variable.",
+      "Swap two variables without a third variable.",
+      "Demonstrate all arithmetic operators.",
+      "Demonstrate relational operators.",
+      "Demonstrate logical AND, OR and NOT.",
+      "Demonstrate pre-increment and post-increment.",
+      "Demonstrate pre-decrement and post-decrement.",
+      "Evaluate expressions using operator precedence.",
+      "Demonstrate implicit type conversion.",
+      "Demonstrate explicit type casting.",
+      "Find the ASCII value of a character.",
+      "Find the character corresponding to an ASCII value.",
+      "Calculate the size of different data types.",
+      "Demonstrate assignment operators.",
+      "Demonstrate bitwise AND.",
+      "Demonstrate bitwise OR.",
+      "Demonstrate bitwise XOR.",
+      "Demonstrate left and right shift.",
+      "Check whether a number is even using bitwise operators.",
+      "Demonstrate the conditional operator.",
+      "Evaluate a mathematical expression involving multiple operators.",
+      "Design an algorithm for an ATM cash withdrawal.",
+      "Create an IPO chart for an online shopping order.",
+      "Design a flowchart for calculating electricity bills.",
+      "Write pseudocode for a ticket booking system.",
+      "Design a student marks processing workflow.",
+      "Create an algorithm for calculating monthly salary.",
+      "Design a workflow for food ordering.",
+      "Create a flowchart for a traffic signal system.",
+      "Design an algorithm for a bank deposit and withdrawal system.",
+      "Implement a basic calculator using arithmetic expressions.",
+      "Check whether a number is positive, negative or zero.",
+      "Check whether a number is even or odd.",
+      "Find the largest of two numbers.",
+      "Find the largest of three numbers.",
+      "Find the smallest of three numbers.",
+      "Check whether a year is a leap year.",
+      "Check whether a person is eligible to vote.",
+      "Check whether a student has passed or failed.",
+      "Calculate grades based on marks.",
+      "Check whether a character is a vowel or consonant.",
+      "Identify uppercase or lowercase letters.",
+      "Check whether a character is an alphabet, digit or special character.",
+      "Find the greatest among four numbers using nested if.",
+      "Create a basic calculator using switch.",
+      "Create a menu-driven calculator.",
+      "Calculate electricity bills using conditions.",
+      "Calculate income tax using given hypothetical tax slabs.",
+      "Calculate shopping discounts based on purchase amount.",
+      "Calculate a student's grade using the ternary operator.",
+      "Create a ticket pricing system using switch.",
+      "Print numbers from 1 to 10 using for.",
+      "Print numbers from 10 to 1.",
+      "Print all even numbers from 1 to N.",
+      "Print all odd numbers from 1 to N.",
+      "Find the sum of the first N natural numbers.",
+      "Find the sum of even numbers up to N.",
+      "Find the multiplication table of a number.",
+      "Calculate factorial of a number.",
+      "Count the digits of a number.",
+      "Find the sum of digits of a number.",
+      "Reverse a number.",
+      "Check whether a number is a palindrome.",
+      "Check whether a number is an Armstrong number.",
+      "Check whether a number is prime.",
+      "Print all prime numbers from 1 to N.",
+      "Find the factors of a number.",
+      "Find GCD of two numbers.",
+      "Find LCM of two numbers.",
+      "Generate the Fibonacci series.",
+      "Calculate the power of a number without using pow().",
+      "Print a square star pattern.",
+      "Print a right-angled triangle pattern.",
+      "Print an inverted triangle.",
+      "Print a pyramid pattern.",
+      "Print a diamond pattern.",
+      "Print a number triangle.",
+      "Print Floyd's triangle.",
+      "Print Pascal's triangle.",
+      "Print a multiplication table from 1 to 10.",
+      "Print all Armstrong numbers within a given range.",
+      "Find all palindrome numbers within a range.",
+      "Find all perfect numbers within a range.",
+      "Check whether a number is a strong number.",
+      "Find the sum of a series.",
+      "Calculate the value of a mathematical series using loops.",
+      "Demonstrate break using a search operation.",
+      "Demonstrate continue by skipping multiples of 3.",
+      "Create a menu-driven program that repeats until the user exits.",
+      "Create a number guessing game with a fixed secret number.",
+      "Build a simple ticket booking system using conditions and loops.",
+      "Generate a prime-number-based pattern.",
+      "Find the second-largest digit in a number.",
+      "Find the frequency of each digit in a number.",
+      "Convert a decimal number to binary using loops.",
+      "Convert binary to decimal.",
+      "Check whether a number is a perfect square without using sqrt().",
+      "Find all pairs of numbers whose sum equals a given target.",
+      "Create a shopping cart with repeated item selection.",
+      "Build a banking menu with deposit, withdrawal and balance enquiry.",
+      "Build a student examination result processing system.",
+      "Declare and initialize an array.",
+      "Read and display N array elements.",
+      "Find the sum of array elements.",
+      "Find the average of array elements.",
+      "Find the largest array element.",
+      "Find the smallest array element.",
+      "Find the second-largest element.",
+      "Count even and odd elements.",
+      "Count positive, negative and zero elements.",
+      "Search for an element using linear search.",
+      "Reverse an array.",
+      "Copy one array into another.",
+      "Find the frequency of each element.",
+      "Remove duplicate elements.",
+      "Insert an element at a given position.",
+      "Delete an element from a given position.",
+      "Merge two arrays.",
+      "Sort an array in ascending order using bubble sort.",
+      "Sort an array in descending order.",
+      "Implement binary search on a sorted array.",
+      "Declare and display a two-dimensional array.",
+      "Add two matrices.",
+      "Subtract two matrices.",
+      "Multiply two matrices.",
+      "Find the transpose of a matrix.",
+      "Calculate the sum of diagonal elements.",
+      "Calculate the sum of each row.",
+      "Calculate the sum of each column.",
+      "Check whether a matrix is symmetric.",
+      "Check whether a matrix is an identity matrix.",
+      "Check whether a matrix is a diagonal matrix.",
+      "Find the largest element in a matrix.",
+      "Search for an element in a matrix.",
+      "Calculate the determinant of a 2 x 2 matrix.",
+      "Calculate the determinant of a 3 x 3 matrix.",
+      "Read and display a string.",
+      "Find the length of a string.",
+      "Copy one string into another.",
+      "Concatenate two strings.",
+      "Compare two strings.",
+      "Reverse a string.",
+      "Check whether a string is a palindrome.",
+      "Count vowels and consonants.",
+      "Count uppercase and lowercase characters.",
+      "Count digits and special characters.",
+      "Count the number of words in a sentence.",
+      "Find the frequency of a character.",
+      "Remove spaces from a string.",
+      "Convert lowercase to uppercase.",
+      "Convert uppercase to lowercase.",
+      "Find the first occurrence of a character.",
+      "Replace a character in a string.",
+      "Remove duplicate characters.",
+      "Sort characters in alphabetical order.",
+      "Find the longest word in a sentence.",
+      "Create a function to add two numbers.",
+      "Create a function to find the maximum of two numbers.",
+      "Create a function to check even or odd.",
+      "Create a function to calculate factorial.",
+      "Create a function to check prime numbers.",
+      "Demonstrate function declaration and definition.",
+      "Demonstrate function prototypes.",
+      "Demonstrate call by value.",
+      "Demonstrate local and global scope.",
+      "Create a function to calculate the average of an array.",
+      "Create a function to sort an array.",
+      "Create a recursive factorial function.",
+      "Generate Fibonacci numbers using recursion.",
+      "Find the sum of digits using recursion.",
+      "Reverse a number using recursion.",
+      "Find GCD using recursion.",
+      "Calculate power using recursion.",
+      "Solve Tower of Hanoi.",
+      "Create a recursive binary search.",
+      "Build a modular calculator using separate functions.",
+      "Declare an integer pointer.",
+      "Display the address of a variable.",
+      "Access a variable using a pointer.",
+      "Demonstrate the address-of operator.",
+      "Demonstrate the dereference operator.",
+      "Change a variable's value using a pointer.",
+      "Demonstrate pointers with different data types.",
+      "Use a pointer to swap two numbers.",
+      "Demonstrate pointer increment and decrement.",
+      "Demonstrate pointer arithmetic.",
+      "Access array elements using pointers.",
+      "Traverse an array using pointer arithmetic.",
+      "Find the sum of array elements using pointers.",
+      "Find the maximum element using pointers.",
+      "Reverse an array using pointers.",
+      "Access a string using a character pointer.",
+      "Copy a string using pointers.",
+      "Compare two strings using pointers.",
+      "Pass a pointer as a function argument.",
+      "Demonstrate call by reference using pointers.",
+      "Demonstrate an array of pointers.",
+      "Demonstrate a pointer to an array.",
+      "Demonstrate a pointer to a pointer.",
+      "Demonstrate a function pointer.",
+      "Allocate memory dynamically using malloc() in C.",
+      "Allocate memory dynamically using calloc() in C.",
+      "Resize allocated memory using realloc() in C.",
+      "Release dynamically allocated memory using free().",
+      "Create a dynamically allocated array.",
+      "Implement a dynamically allocated matrix.",
+      "Create a class named Student.",
+      "Create an object and access its members.",
+      "Store and display student information.",
+      "Create an Employee class.",
+      "Calculate employee salary using a class.",
+      "Create a Rectangle class with area and perimeter methods.",
+      "Create a Circle class.",
+      "Demonstrate public and private access specifiers.",
+      "Implement encapsulation using private data members.",
+      "Create a BankAccount class with deposit and withdrawal methods.",
+      "Create a default constructor.",
+      "Create a parameterized constructor.",
+      "Demonstrate a copy constructor.",
+      "Demonstrate constructor overloading.",
+      "Create a destructor.",
+      "Display constructor and destructor execution order.",
+      "Create a class with multiple objects.",
+      "Create an array of student objects.",
+      "Calculate the average marks of multiple student objects.",
+      "Create a class to manage product information.",
+      "Demonstrate single inheritance.",
+      "Demonstrate multilevel inheritance.",
+      "Demonstrate multiple inheritance.",
+      "Demonstrate hierarchical inheritance.",
+      "Demonstrate hybrid inheritance.",
+      "Demonstrate function overloading.",
+      "Demonstrate operator overloading.",
+      "Demonstrate function overriding.",
+      "Demonstrate runtime polymorphism using virtual functions.",
+      "Demonstrate abstraction using an abstract class.",
+      "Implement an interface-like abstract class in C++.",
+      "Create a base class Person and derived class Student.",
+      "Create a base class Vehicle and derived classes Car and Bike.",
+      "Demonstrate constructor execution in inheritance.",
+      "Create a library management system using OOP.",
+      "Student Management System (Arrays, functions)",
+      "Employee Payroll System (Conditions, loops)",
+      "ATM Simulation (Functions, loops)",
+      "Library Management System (Structures, arrays)",
+      "Online Shopping Cart (Arrays, conditions)",
+      "Railway Ticket Booking (Loops, functions)",
+      "Hospital Appointment System (Arrays, structures)",
+      "Electricity Bill Generator (Conditions, functions)",
+      "Quiz Application (Arrays, strings)",
+      "Contact Management System (Structures, strings)",
+      "Inventory Management System (Arrays, functions)",
+      "Banking Management System (OOP, classes)",
+      "Student Attendance System (Arrays, OOP)",
+      "Restaurant Ordering System (Switch, loops)",
+      "Hotel Room Booking System (OOP, arrays)",
+      "Password Strength Checker (Strings, conditions)",
+      "Word Frequency Counter (Strings, arrays)",
+      "Simple Text Editor (Strings, functions)",
+      "Expense Tracker (Arrays, structures)",
+      "Digital Calculator (Functions, OOP)",
+      "Digit Dataset Analyzer (Min, Max, Average, Frequency)",
+      "Basic Sentiment Word Counter (Positive/Negative vocabulary)",
+      "Dataset Statistics Calculator (Mean, Median, Mode, Std Dev)",
+      "Rule-Based Chatbot (Predefined user responses)",
+      "Movie Recommendation Simulator (Categories & ratings)",
+      "Simple Anomaly Detector (Threshold outlier detection)",
+      "Data Frequency Analyzer (Nested loops frequency)",
+      "Robot Grid Navigation (2D grid directional commands)",
+      "Perceptron Calculation Simulator (Weighted inputs + bias + activation)",
+      "Linear Regression Calculator (Slope & intercept)",
+      "K-Nearest Neighbours Distance Calculator",
+      "Euclidean Distance Calculator",
+      "Binary Classification Simulator",
+      "Confusion Matrix Calculator (2D arrays)",
+      "Accuracy, Precision and Recall Calculator",
+      "Image Pixel Matrix Simulator (2D arrays)",
+      "Simple Data Compression Simulator (Run-length encoding)",
+      "Decision Tree Question Simulator (Nested conditions)",
+      "AI Training Data Organizer (Structures, arrays)",
+      "Mini AI Prediction Simulator (OOP, functions, arrays)",
+      "Implement selection sort.",
+      "Implement insertion sort.",
+      "Implement merge sort.",
+      "Implement quicksort.",
+      "Implement recursive matrix traversal.",
+      "Implement a singly linked list.",
+      "Implement a doubly linked list.",
+      "Implement a stack using arrays.",
+      "Implement a queue using arrays.",
+      "Implement a circular queue.",
+      "Implement a stack using linked lists.",
+      "Implement a queue using linked lists.",
+      "Implement a binary search tree.",
+      "Implement tree traversal methods.",
+      "Implement a hash table.",
+      "Implement a graph using an adjacency matrix.",
+      "Implement breadth-first search (BFS).",
+      "Implement depth-first search (DFS).",
+      "Implement Dijkstra's shortest-path algorithm.",
+      "Implement a priority queue.",
+      "Find duplicate elements efficiently.",
+      "Find the intersection of two arrays.",
+      "Find the union of two arrays.",
+      "Find the maximum subarray sum (Kadane's Algorithm).",
+      "Solve the Two Sum problem efficiently.",
+      "Find the longest substring without repeating characters.",
+      "Check balanced parentheses using a stack.",
+      "Solve the N-Queens problem using backtracking.",
+      "Solve a maze using backtracking.",
+      "Compare the time complexity of different sorting algorithms."
+    ];
+
+    const CUSTOM_PRACTICALS = {
+      1: {
+        sampleIn: "",
+        sampleOut: "Hello, World!",
+        code: `#include <iostream>\nusing namespace std;\n\nint main() {\n  cout << "Hello, World!" << endl;\n  return 0;\n}`
+      },
+      2: {
+        sampleIn: "",
+        sampleOut: "Name: Aarav\nBranch: CSE (AIML)\nCollege: FY B.Tech",
+        code: `#include <iostream>\nusing namespace std;\n\nint main() {\n  cout << "Name: Aarav" << endl;\n  cout << "Branch: CSE (AIML)" << endl;\n  cout << "College: FY B.Tech" << endl;\n  return 0;\n}`
+      },
+      3: {
+        sampleIn: "15 27",
+        sampleOut: "Sum = 42",
+        code: `#include <iostream>\nusing namespace std;\n\nint main() {\n  int a, b, sum;\n  cin >> a >> b;\n  sum = a + b;\n  cout << "Sum = " << sum << endl;\n  return 0;\n}`
+      },
+      14: {
+        sampleIn: "37",
+        sampleOut: "Fahrenheit = 98.6",
+        code: `#include <iostream>\nusing namespace std;\n\nint main() {\n  double c, f;\n  cin >> c;\n  f = (c * 9.0 / 5.0) + 32.0;\n  cout << "Fahrenheit = " << f << endl;\n  return 0;\n}`
+      },
+      51: {
+        sampleIn: "-12",
+        sampleOut: "Negative",
+        code: `#include <iostream>\nusing namespace std;\n\nint main() {\n  int n;\n  cin >> n;\n  if (n > 0) {\n    cout << "Positive" << endl;\n  } else if (n < 0) {\n    cout << "Negative" << endl;\n  } else {\n    cout << "Zero" << endl;\n  }\n  return 0;\n}`
+      },
+      78: {
+        sampleIn: "5",
+        sampleOut: "Factorial = 120",
+        code: `#include <iostream>\nusing namespace std;\n\nint main() {\n  int n;\n  long fact = 1;\n  cin >> n;\n  for (int i = 1; i <= n; i++) {\n    fact = fact * i;\n  }\n  cout << "Factorial = " << fact << endl;\n  return 0;\n}`
+      },
+      84: {
+        sampleIn: "17",
+        sampleOut: "17 is Prime",
+        code: `#include <iostream>\nusing namespace std;\n\nint main() {\n  int n;\n  bool isPrime = true;\n  cin >> n;\n  if (n <= 1) isPrime = false;\n  for (int i = 2; i * i <= n; i++) {\n    if (n % i == 0) {\n      isPrime = false;\n      break;\n    }\n  }\n  if (isPrime) cout << n << " is Prime" << endl;\n  else cout << n << " is Not Prime" << endl;\n  return 0;\n}`
+      },
+      94: {
+        sampleIn: "4",
+        sampleOut: "   *\n  ***\n *****\n*******",
+        code: `#include <iostream>\nusing namespace std;\n\nint main() {\n  int rows;\n  cin >> rows;\n  for (int i = 1; i <= rows; i++) {\n    for (int s = 1; s <= rows - i; s++) cout << " ";\n    for (int k = 1; k <= 2 * i - 1; k++) cout << "*";\n    cout << endl;\n  }\n  return 0;\n}`
+      },
+      138: {
+        sampleIn: "5\n64 34 25 12 22",
+        sampleOut: "12 22 25 34 64",
+        code: `#include <iostream>\nusing namespace std;\n\nint main() {\n  int n;\n  cin >> n;\n  int arr[100];\n  for (int i = 0; i < n; i++) cin >> arr[i];\n  for (int i = 0; i < n - 1; i++) {\n    for (int j = 0; j < n - i - 1; j++) {\n      if (arr[j] > arr[j + 1]) {\n        int temp = arr[j];\n        arr[j] = arr[j + 1];\n        arr[j + 1] = temp;\n      }\n    }\n  }\n  for (int i = 0; i < n; i++) cout << arr[i] << " ";\n  cout << endl;\n  return 0;\n}`
+      },
+      196: {
+        sampleIn: "",
+        sampleOut: "Value of x: 42\nValue via pointer *ptr: 42",
+        code: `#include <iostream>\nusing namespace std;\n\nint main() {\n  int x = 42;\n  int *ptr = &x;\n  cout << "Value of x: " << x << endl;\n  cout << "Value via pointer *ptr: " << *ptr << endl;\n  return 0;\n}`
+      },
+      226: {
+        sampleIn: "",
+        sampleOut: "Student: Riya | Roll: 101 | Marks: 92.5",
+        code: `#include <iostream>\n#include <string>\nusing namespace std;\n\nclass Student {\npublic:\n  string name;\n  int roll;\n  double marks;\n  void display() {\n    cout << "Student: " << name << " | Roll: " << roll << " | Marks: " << marks << endl;\n  }\n};\n\nint main() {\n  Student s1;\n  s1.name = "Riya";\n  s1.roll = 101;\n  s1.marks = 92.5;\n  s1.display();\n  return 0;\n}`
+      },
+      289: {
+        sampleIn: "0.8 0.4 0.5 0.5 -0.3",
+        sampleOut: "Weighted Sum = 0.3\nActivation Output = 1",
+        code: `#include <iostream>\nusing namespace std;\n\nint main() {\n  double x1, x2, w1, w2, bias;\n  cin >> x1 >> x2 >> w1 >> w2 >> bias;\n  double z = (x1 * w1) + (x2 * w2) + bias;\n  int output = (z >= 0) ? 1 : 0;\n  cout << "Weighted Sum = " << z << endl;\n  cout << "Activation Output = " << output << endl;\n  return 0;\n}`
+      },
+      324: {
+        sampleIn: "8\n-2 -3 4 -1 -2 1 5 -3",
+        sampleOut: "Maximum Subarray Sum = 7",
+        code: `#include <iostream>\nusing namespace std;\n\nint main() {\n  int n;\n  cin >> n;\n  int arr[100];\n  for (int i = 0; i < n; i++) cin >> arr[i];\n  int maxSum = arr[0], curr = arr[0];\n  for (int i = 1; i < n; i++) {\n    if (curr + arr[i] > arr[i]) curr = curr + arr[i];\n    else curr = arr[i];\n    if (curr > maxSum) maxSum = curr;\n  }\n  cout << "Maximum Subarray Sum = " << maxSum << endl;\n  return 0;\n}`
+      }
+    };
+
+    function getPracticalMeta(num) {
+      if (num <= 20) return { unit: 'Unit 1', level: 'Level 1', coins: 25, xp: 20 };
+      if (num <= 40) return { unit: 'Unit 1', level: 'Level 2', coins: 35, xp: 30 };
+      if (num <= 50) return { unit: 'Unit 1', level: 'Level 3', coins: 45, xp: 40 };
+      if (num <= 70) return { unit: 'Unit 2', level: 'Level 1', coins: 25, xp: 20 };
+      if (num <= 90) return { unit: 'Unit 2', level: 'Level 2', coins: 35, xp: 30 };
+      if (num <= 110) return { unit: 'Unit 2', level: 'Level 3', coins: 50, xp: 45 };
+      if (num <= 120) return { unit: 'Unit 2', level: 'Level 4', coins: 65, xp: 60 };
+      if (num <= 140) return { unit: 'Unit 3', level: 'Level 1', coins: 30, xp: 25 };
+      if (num <= 155) return { unit: 'Unit 3', level: 'Level 2', coins: 40, xp: 35 };
+      if (num <= 175) return { unit: 'Unit 3', level: 'Level 3', coins: 45, xp: 40 };
+      if (num <= 195) return { unit: 'Unit 3', level: 'Level 4', coins: 60, xp: 55 };
+      if (num <= 205) return { unit: 'Unit 4', level: 'Level 1', coins: 35, xp: 30 };
+      if (num <= 215) return { unit: 'Unit 4', level: 'Level 2', coins: 45, xp: 40 };
+      if (num <= 225) return { unit: 'Unit 4', level: 'Level 3', coins: 60, xp: 55 };
+      if (num <= 235) return { unit: 'Unit 5', level: 'Level 1', coins: 35, xp: 30 };
+      if (num <= 245) return { unit: 'Unit 5', level: 'Level 2', coins: 45, xp: 40 };
+      if (num <= 260) return { unit: 'Unit 5', level: 'Level 3', coins: 60, xp: 55 };
+      if (num <= 280) return { unit: 'Mini-Projects', level: 'Level 4', coins: 80, xp: 75 };
+      if (num <= 300) return { unit: 'AIML', level: 'Level 5', coins: 100, xp: 90 };
+      return { unit: 'Expert DSA', level: 'Expert', coins: 120, xp: 110 };
+    }
+
+    const PRACTICALS = RAW_TITLES.map((title, idx) => {
+      const id = idx + 1;
+      const meta = getPracticalMeta(id);
+      const custom = CUSTOM_PRACTICALS[id];
+      const cleanTitle = title.replace(/\.$/, '');
+      return {
+        id,
+        title,
+        unit: meta.unit,
+        level: meta.level,
+        coins: meta.coins,
+        xp: meta.xp,
+        understand: `Goal: ${cleanTitle}. Identify what variables or structures are needed in ${meta.unit} (${meta.level}) and trace how memory/state updates step by step.`,
+        ipo: {
+          input: id <= 2 || (id >= 41 && id <= 49) ? 'Fixed/No external input (or sample parameters)' : 'Read required values via cin (or test array/object)',
+          process: `Apply ${meta.unit} logic to solve: ${cleanTitle}`,
+          output: 'Display clearly formatted result using cout'
+        },
+        algo: [
+          'Start the program and declare required variables with appropriate data types.',
+          `Accept inputs (or initialize test data) for "${cleanTitle}".`,
+          `Execute the core ${meta.unit} computation / control structure.`,
+          'Print the verified output and return 0.'
+        ],
+        pseudo: `BEGIN\n  // Practical #${id}: ${cleanTitle}\n  READ inputs\n  COMPUTE result using ${meta.unit} logic\n  PRINT result\nEND`,
+        cNote: meta.unit === 'Unit 5' ? 'OOP is a C++ feature (in C, structs + function pointers are used instead of classes).' : 'C Equivalent: Replace cout/cin with printf() and scanf() from <stdio.h>.',
+        sampleIn: custom ? custom.sampleIn : '5 10',
+        sampleOut: custom ? custom.sampleOut : `Practical #${id} executed successfully!`,
+        starterCode: custom ? custom.code : `#include <iostream>\nusing namespace std;\n\n// Practical #${id}: ${cleanTitle}\nint main() {\n  int a = 5, b = 10;\n  // Edit or read with cin >> a >> b;\n  cout << "Practical #${id}: ${cleanTitle}" << endl;\n  cout << "Sample values: " << a << ", " << b << endl;\n  return 0;\n}`
+      };
+    });
+
+    const RANKS = [
+      'Syntax Novice', 'Variable Apprentice', 'Logic Forger', 'Loop Runner',
+      'Pattern Weaver', 'Array Architect', 'String Crafter', 'Recursion Sage',
+      'Pointer Ranger', 'Memory Guardian', 'Object Builder', 'OOP Master',
+      'System Designer', 'AIML Explorer', 'Perceptron Engineer', 'DSA Tactician',
+      'Graph Navigator', 'Backtrack Knight', 'Grandmaster Dev', 'AIML Legend'
+    ];
+
+    const BADGES = [
+      { id: 'first', name: 'First Blood', desc: 'Complete your first practical', icon: '⚡', check: s => s.completed.length >= 1 },
+      { id: 'ten', name: 'Momentum X', desc: 'Complete 10 practicals', icon: '🔥', check: s => s.completed.length >= 10 },
+      { id: 'u1', name: 'Unit 1 Master', desc: 'Clear all 50 Unit 1 practicals', icon: '📘', check: s => countInRange(s, 1, 50) === 50 },
+      { id: 'u2', name: 'Control Freak', desc: 'Clear all 70 Unit 2 practicals', icon: '🎛️', check: s => countInRange(s, 51, 120) === 70 },
+      { id: 'u3', name: 'Array & Func Pro', desc: 'Clear all 75 Unit 3 practicals', icon: '🧩', check: s => countInRange(s, 121, 195) === 75 },
+      { id: 'u4', name: 'Pointer Wizard', desc: 'Clear all 30 Unit 4 practicals', icon: '🧭', check: s => countInRange(s, 196, 225) === 30 },
+      { id: 'u5', name: 'OOP Architect', desc: 'Clear all 35 Unit 5 practicals', icon: '🏛️', check: s => countInRange(s, 226, 260) === 35 },
+      { id: 'aiml', name: 'AIML Pioneer', desc: 'Clear all 20 AIML practicals (281-300)', icon: '🤖', check: s => countInRange(s, 281, 300) === 20 },
+      { id: 'legend', name: '330 Grandmaster', desc: 'Complete all 330 practicals', icon: '👑', check: s => s.completed.length === 330 }
+    ];
+
+    const SHOP_ITEMS = [
+      { id: 'theme-default', type: 'theme', name: 'Cyber Indigo (Default)', costType: 'coins', cost: 0, preview: 'bg-indigo-600', value: '' },
+      { id: 'theme-matrix', type: 'theme', name: 'Matrix Terminal', costType: 'coins', cost: 100, preview: 'bg-emerald-600', value: 'theme-matrix' },
+      { id: 'theme-solar', type: 'theme', name: 'Solarized Ocean', costType: 'coins', cost: 200, preview: 'bg-sky-500', value: 'theme-solar' },
+      { id: 'theme-royal', type: 'theme', name: 'Royal Diamond Gold', costType: 'diamonds', cost: 5, preview: 'bg-amber-500', value: 'theme-royal' },
+      { id: 'av-ninja', type: 'avatar', name: 'Cyber Ninja Avatar', costType: 'coins', cost: 75, preview: '🥷', value: '🥷' },
+      { id: 'av-robot', type: 'avatar', name: 'AIML Bot Avatar', costType: 'coins', cost: 150, preview: '🤖', value: '🤖' },
+      { id: 'av-wizard', type: 'avatar', name: 'Pointer Wizard Avatar', costType: 'diamonds', cost: 3, preview: '🧙‍♂️', value: '🧙‍♂️' },
+      { id: 'av-crown', type: 'avatar', name: 'Grandmaster Crown', costType: 'diamonds', cost: 10, preview: '👑', value: '👑' }
+    ];
+
+    let gameState = {
+      xp: 0,
+      level: 1,
+      coins: 0,
+      diamonds: 0,
+      completed: [],
+      owned: ['theme-default'],
+      activeTheme: '',
+      activeAvatar: '🧑‍💻',
+      sound: true,
+      activePracticalId: 1,
+      savedCode: {},
+      streak: 1,
+      bestStreak: 1,
+      lastActiveDate: new Date().toISOString().slice(0, 10),
+      lastDailyClaim: '',
+      account: { name: 'Guest Dev', roll: 'FY-AIML', branch: 'FY B.Tech CSE (AIML)', college: 'Engineering Arena' },
+      tutorHistory: []
+    };
+
+    let currentAccountKey = 'Guest Dev';
+    try {
+      const activeKey = localStorage.getItem('ctp_active_account');
+      if (activeKey) currentAccountKey = activeKey;
+      const allAccounts = JSON.parse(localStorage.getItem('ctp_accounts_v1') || '{}');
+      if (allAccounts[currentAccountKey]) {
+        gameState = { ...gameState, ...allAccounts[currentAccountKey] };
+      } else {
+        const legacy = localStorage.getItem('ctp_mastery_arena_v1');
+        if (legacy) gameState = { ...gameState, ...JSON.parse(legacy) };
+      }
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem('ctp_mastery_arena_v1', JSON.stringify(gameState));
+        const allAccounts = JSON.parse(localStorage.getItem('ctp_accounts_v1') || '{}');
+        const key = (gameState.account && gameState.account.name) || 'Guest Dev';
+        currentAccountKey = key;
+        allAccounts[key] = gameState;
+        localStorage.setItem('ctp_accounts_v1', JSON.stringify(allAccounts));
+        localStorage.setItem('ctp_active_account', key);
+      } catch (e) {}
+      if (typeof renderLeaderboard === 'function') renderLeaderboard();
+    }
+
+    function countInRange(state, min, max) {
+      return state.completed.filter(id => id >= min && id <= max).length;
+    }
+
+    function xpNeededForLevel(lvl) {
+      return lvl * 100;
+    }
+
+    let audioCtx = null;
+    function playTone(freq, duration = 0.12, type = 'sine', vol = 0.08) {
+      if (!gameState.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playCoinSound() {
+      playTone(987.77, 0.08, 'square', 0.05);
+      setTimeout(() => playTone(1318.51, 0.18, 'square', 0.05), 75);
+    }
+
+    function playLevelUpSound() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.16, 'triangle', 0.09), i * 90);
+      });
+    }
+
+    function playErrorSound() {
+      playTone(220, 0.15, 'sawtooth', 0.05);
+      setTimeout(() => playTone(175, 0.2, 'sawtooth', 0.05), 110);
+    }
+
+    class CppVM {
+      constructor(code, stdinText) {
+        this.rawCode = code;
+        this.lines = code.split('\n');
+        this.tokens = stdinText.trim() ? stdinText.trim().split(/\s+/) : [];
+        this.tokenIdx = 0;
+        this.output = '';
+        this.errors = [];
+        this.variables = {};
+        this.arrays = {};
+        this.nextAddr = 0x7ffe0010;
+        this.steps = 0;
+        this.maxSteps = 12000;
+        this.trace = [];
+      }
+
+      allocAddr() {
+        const hex = '0x' + this.nextAddr.toString(16);
+        this.nextAddr += 4;
+        return hex;
+      }
+
+      compileCheck() {
+        let braceDepth = 0;
+        let parenDepth = 0;
+        let hasMain = false;
+
+        this.lines.forEach((line, idx) => {
+          const lineNo = idx + 1;
+          const trimmed = line.replace(/\/\/.*$/, '').trim();
+          if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('using ')) return;
+          if (/\bint\s+main\s*\(/.test(trimmed)) hasMain = true;
+
+          for (const ch of trimmed) {
+            if (ch === '{') braceDepth++;
+            if (ch === '}') braceDepth--;
+            if (ch === '(') parenDepth++;
+            if (ch === ')') parenDepth--;
+          }
+
+          const needsSemi = /^(int|float|double|char|bool|long|string|cout|cin|return)\b/.test(trimmed)
+            && !trimmed.endsWith('{') && !trimmed.endsWith('}') && !trimmed.endsWith(';')
+            && !trimmed.startsWith('for') && !trimmed.startsWith('if') && !trimmed.startsWith('while')
+            && !/\)\s*$/.test(trimmed);
+          if (needsSemi && !trimmed.includes('main(')) {
+            this.errors.push({ line: lineNo, msg: `Expected ';' at end of statement` });
+          }
+        });
+
+        if (braceDepth !== 0) {
+          this.errors.push({ line: this.lines.length, msg: `Unmatched '{' or '}' braces (balance: ${braceDepth})` });
+        }
+        if (parenDepth !== 0) {
+          this.errors.push({ line: this.lines.length, msg: `Unmatched '(' or ')' parentheses` });
+        }
+        if (!hasMain) {
+          this.errors.push({ line: 1, msg: `Missing entry point: 'int main()'` });
+        }
+        return this.errors;
+      }
+
+      readInput(type = 'number') {
+        if (this.tokenIdx >= this.tokens.length) {
+          return type === 'string' ? '' : 0;
+        }
+        const val = this.tokens[this.tokenIdx++];
+        if (type === 'string') return val;
+        if (type === 'char') return val[0] || '\0';
+        const num = Number(val);
+        return isNaN(num) ? 0 : num;
+      }
+
+      snapshotVars() {
+        const snap = [];
+        for (const [k, v] of Object.entries(this.variables)) {
+          snap.push({ name: k, type: v.type, value: String(v.value), addr: v.addr });
+        }
+        return snap;
+      }
+
+      recordTrace(lineNo) {
+        this.trace.push({
+          line: lineNo,
+          vars: this.snapshotVars(),
+          output: this.output
+        });
+      }
+
+      evalExpr(expr, scope) {
+        let e = expr.trim();
+        if (!e) return 0;
+
+        e = e.replace(/\btrue\b/g, '1').replace(/\bfalse\b/g, '0');
+        e = e.replace(/&([a-zA-Z_]\w*)/g, (_, name) => {
+          const v = scope[name] || this.variables[name];
+          return v ? JSON.stringify(v.addr) : '"0x0"';
+        });
+        e = e.replace(/\*([a-zA-Z_]\w*)(?![\w*])/g, (_, name) => {
+          const v = scope[name] || this.variables[name];
+          if (v && v.pointsTo && (scope[v.pointsTo] || this.variables[v.pointsTo])) {
+            const target = scope[v.pointsTo] || this.variables[v.pointsTo];
+            return JSON.stringify(target.value);
+          }
+          return '0';
+        });
+
+        const names = [];
+        const vals = [];
+        const combined = { ...this.variables, ...scope };
+        for (const [k, v] of Object.entries(combined)) {
+          names.push(k);
+          vals.push(v.value);
+        }
+        for (const [arrName, arrVal] of Object.entries(this.arrays)) {
+          names.push(arrName);
+          vals.push(arrVal);
+        }
+        names.push('sqrt', 'pow', 'abs', 'floor', 'ceil', 'max', 'min');
+        vals.push(Math.sqrt, Math.pow, Math.abs, Math.floor, Math.ceil, Math.max, Math.min);
+
+        try {
+          const fn = new Function(...names, `return (${e});`);
+          return fn(...vals);
+        } catch (err) {
+          return 0;
+        }
+      }
+
+      run() {
+        this.compileCheck();
+        if (this.errors.length > 0) {
+          return { ok: false, errors: this.errors, output: '', trace: [] };
+        }
+
+        let inMain = false;
+        let depth = 0;
+        const mainLines = [];
+
+        for (let i = 0; i < this.lines.length; i++) {
+          const line = this.lines[i];
+          const clean = line.replace(/\/\/.*$/, '').trim();
+          if (!inMain && /\bint\s+main\s*\(/.test(clean)) {
+            inMain = true;
+            if (clean.includes('{')) depth = 1;
+            continue;
+          }
+          if (inMain) {
+            for (const c of clean) {
+              if (c === '{') depth++;
+              if (c === '}') depth--;
+            }
+            if (depth <= 0 && clean === '}') break;
+            mainLines.push({ lineNo: i + 1, text: clean });
+          }
+        }
+
+        try {
+          this.execBlock(mainLines, 0, mainLines.length - 1, this.variables);
+        } catch (err) {
+          this.errors.push({ line: 1, msg: err.message });
+          return { ok: false, errors: this.errors, output: this.output, trace: this.trace };
+        }
+
+        return { ok: true, errors: [], output: this.output, trace: this.trace };
+      }
+
+      findMatchingBrace(lines, startIdx) {
+        let depth = 0;
+        for (let i = startIdx; i < lines.length; i++) {
+          for (const c of lines[i].text) {
+            if (c === '{') depth++;
+            if (c === '}') {
+              depth--;
+              if (depth === 0) return i;
+            }
+          }
+        }
+        return lines.length - 1;
+      }
+
+      execBlock(lines, start, end, scope) {
+        for (let i = start; i <= end; i++) {
+          if (++this.steps > this.maxSteps) {
+            throw new Error('Execution limit exceeded (possible infinite loop)');
+          }
+          const { lineNo, text } = lines[i];
+          if (!text || text === '{' || text === '}') continue;
+
+          if (text.startsWith('return ')) {
+            this.recordTrace(lineNo);
+            return 'RETURN';
+          }
+          if (text === 'break;') return 'BREAK';
+          if (text === 'continue;') return 'CONTINUE';
+
+          const forMatch = text.match(/^for\s*\(([^;]*);([^;]*);([^)]*)\)\s*(\{?)(.*)$/);
+          if (forMatch) {
+            const [, init, cond, step, brace, inlineStmt] = forMatch;
+            if (init.trim()) this.execStatement(init.trim() + ';', lineNo, scope);
+            let blockEnd = i;
+            let hasBlock = brace === '{';
+            if (hasBlock) blockEnd = this.findMatchingBrace(lines, i);
+
+            while (true) {
+              if (++this.steps > this.maxSteps) throw new Error('Infinite loop detected');
+              const condOk = cond.trim() ? Boolean(this.evalExpr(cond, scope)) : true;
+              if (!condOk) break;
+              this.recordTrace(lineNo);
+              if (hasBlock) {
+                const res = this.execBlock(lines, i + 1, blockEnd - 1, scope);
+                if (res === 'BREAK') break;
+                if (res === 'RETURN') return 'RETURN';
+              } else if (inlineStmt.trim()) {
+                this.execStatement(inlineStmt.trim(), lineNo, scope);
+              }
+              if (step.trim()) this.execStatement(step.trim() + ';', lineNo, scope);
+            }
+            if (hasBlock) i = blockEnd;
+            continue;
+          }
+
+          const whileMatch = text.match(/^while\s*\((.+)\)\s*(\{?)(.*)$/);
+          if (whileMatch) {
+            const [, cond, brace, inlineStmt] = whileMatch;
+            let blockEnd = brace === '{' ? this.findMatchingBrace(lines, i) : i;
+            while (Boolean(this.evalExpr(cond, scope))) {
+              if (++this.steps > this.maxSteps) throw new Error('Infinite loop detected');
+              this.recordTrace(lineNo);
+              if (brace === '{') {
+                const res = this.execBlock(lines, i + 1, blockEnd - 1, scope);
+                if (res === 'BREAK') break;
+                if (res === 'RETURN') return 'RETURN';
+              } else if (inlineStmt.trim()) {
+                this.execStatement(inlineStmt.trim(), lineNo, scope);
+              }
+            }
+            if (brace === '{') i = blockEnd;
+            continue;
+          }
+
+          const ifMatch = text.match(/^if\s*\((.+)\)\s*(\{?)(.*)$/);
+          if (ifMatch) {
+            const [, cond, brace, inlineStmt] = ifMatch;
+            let blockEnd = brace === '{' ? this.findMatchingBrace(lines, i) : i;
+            this.recordTrace(lineNo);
+            const condTrue = Boolean(this.evalExpr(cond, scope));
+            let branchTaken = false;
+
+            if (condTrue) {
+              branchTaken = true;
+              if (brace === '{') {
+                const res = this.execBlock(lines, i + 1, blockEnd - 1, scope);
+                if (res === 'BREAK' || res === 'CONTINUE' || res === 'RETURN') return res;
+              } else if (inlineStmt.trim()) {
+                this.execStatement(inlineStmt.trim(), lineNo, scope);
+              }
+            }
+
+            let cursor = blockEnd;
+            while (cursor + 1 <= end) {
+              const nextLine = lines[cursor + 1].text;
+              const elseIfMatch = nextLine.match(/^(?:\}\s*)?else\s+if\s*\((.+)\)\s*(\{?)(.*)$/);
+              const elseMatch = nextLine.match(/^(?:\}\s*)?else\s*(\{?)(.*)$/);
+              if (elseIfMatch) {
+                const [, eCond, eBrace, eInline] = elseIfMatch;
+                const eEnd = eBrace === '{' ? this.findMatchingBrace(lines, cursor + 1) : cursor + 1;
+                if (!branchTaken && Boolean(this.evalExpr(eCond, scope))) {
+                  branchTaken = true;
+                  if (eBrace === '{') {
+                    const res = this.execBlock(lines, cursor + 2, eEnd - 1, scope);
+                    if (res === 'BREAK' || res === 'CONTINUE' || res === 'RETURN') return res;
+                  } else if (eInline.trim()) {
+                    this.execStatement(eInline.trim(), lines[cursor + 1].lineNo, scope);
+                  }
+                }
+                cursor = eEnd;
+              } else if (elseMatch) {
+                const [, eBrace, eInline] = elseMatch;
+                const eEnd = eBrace === '{' ? this.findMatchingBrace(lines, cursor + 1) : cursor + 1;
+                if (!branchTaken) {
+                  if (eBrace === '{') {
+                    const res = this.execBlock(lines, cursor + 2, eEnd - 1, scope);
+                    if (res === 'BREAK' || res === 'CONTINUE' || res === 'RETURN') return res;
+                  } else if (eInline.trim()) {
+                    this.execStatement(eInline.trim(), lines[cursor + 1].lineNo, scope);
+                  }
+                }
+                cursor = eEnd;
+                break;
+              } else {
+                break;
+              }
+            }
+            i = cursor;
+            continue;
+          }
+
+          this.execStatement(text, lineNo, scope);
+        }
+      }
+
+      execStatement(stmt, lineNo, scope) {
+        const s = stmt.replace(/;$/, '').trim();
+        if (!s) return;
+
+        if (s.startsWith('cout')) {
+          const parts = s.replace(/^cout\s*<<\s*/, '').split(/\s*<<\s*/);
+          for (const p of parts) {
+            const part = p.trim();
+            if (part === 'endl') {
+              this.output += '\n';
+            } else if ((part.startsWith('"') && part.endsWith('"')) || (part.startsWith("'") && part.endsWith("'"))) {
+              this.output += part.slice(1, -1).replace(/\\n/g, '\n').replace(/\\t/g, '\t');
+            } else {
+              const val = this.evalExpr(part, scope);
+              this.output += String(val);
+            }
+          }
+          this.recordTrace(lineNo);
+          return;
+        }
+
+        if (s.startsWith('cin')) {
+          const parts = s.replace(/^cin\s*>>\s*/, '').split(/\s*>>\s*/);
+          for (const p of parts) {
+            const target = p.trim();
+            const arrMatch = target.match(/^([a-zA-Z_]\w*)\[(.+)\]$/);
+            if (arrMatch) {
+              const arrName = arrMatch[1];
+              const idx = Math.floor(Number(this.evalExpr(arrMatch[2], scope)));
+              if (!this.arrays[arrName]) this.arrays[arrName] = [];
+              this.arrays[arrName][idx] = this.readInput('number');
+            } else if (scope[target]) {
+              scope[target].value = this.readInput(scope[target].type === 'string' ? 'string' : 'number');
+            }
+          }
+          this.recordTrace(lineNo);
+          return;
+        }
+
+        const ptrDecl = s.match(/^(int|float|double|char)\s*\*\s*([a-zA-Z_]\w*)\s*=\s*&([a-zA-Z_]\w*)$/);
+        if (ptrDecl) {
+          const [, type, ptrName, targetName] = ptrDecl;
+          const targetVar = scope[targetName];
+          scope[ptrName] = { type: `${type}*`, value: targetVar ? targetVar.addr : '0x0', addr: this.allocAddr(), pointsTo: targetName };
+          this.recordTrace(lineNo);
+          return;
+        }
+
+        const arrDecl = s.match(/^(int|float|double|char|string)\s+([a-zA-Z_]\w*)\s*\[([^\]]*)\](?:\s*=\s*\{([^}]*)\})?$/);
+        if (arrDecl) {
+          const [, , name, sizeExpr, initList] = arrDecl;
+          if (initList) {
+            this.arrays[name] = initList.split(',').map(x => Number(x.trim()));
+          } else {
+            const sz = sizeExpr ? Number(this.evalExpr(sizeExpr, scope)) : 10;
+            this.arrays[name] = new Array(Math.min(sz, 500)).fill(0);
+          }
+          this.recordTrace(lineNo);
+          return;
+        }
+
+        const varDecl = s.match(/^(int|float|double|char|bool|long|string)\s+(.+)$/);
+        if (varDecl) {
+          const [, type, rest] = varDecl;
+          const decls = rest.split(',');
+          for (const d of decls) {
+            const eqIdx = d.indexOf('=');
+            if (eqIdx !== -1) {
+              const name = d.slice(0, eqIdx).trim();
+              const valExpr = d.slice(eqIdx + 1).trim();
+              let val = this.evalExpr(valExpr, scope);
+              if (type === 'int' || type === 'long') val = Math.trunc(Number(val));
+              scope[name] = { type, value: val, addr: this.allocAddr() };
+            } else {
+              const name = d.trim();
+              scope[name] = { type, value: type === 'string' ? '' : 0, addr: this.allocAddr() };
+            }
+          }
+          this.recordTrace(lineNo);
+          return;
+        }
+
+        const incMatch = s.match(/^(\+\+|--)?([a-zA-Z_]\w*)(\+\+|--)?$/);
+        if (incMatch && (incMatch[1] || incMatch[3])) {
+          const name = incMatch[2];
+          if (scope[name]) {
+            const delta = (incMatch[1] === '++' || incMatch[3] === '++') ? 1 : -1;
+            scope[name].value = Number(scope[name].value) + delta;
+          }
+          this.recordTrace(lineNo);
+          return;
+        }
+
+        const arrAssign = s.match(/^([a-zA-Z_]\w*)\[(.+?)\]\s*=\s*(.+)$/);
+        if (arrAssign) {
+          const [, name, idxExpr, valExpr] = arrAssign;
+          const idx = Math.floor(Number(this.evalExpr(idxExpr, scope)));
+          if (!this.arrays[name]) this.arrays[name] = [];
+          this.arrays[name][idx] = this.evalExpr(valExpr, scope);
+          this.recordTrace(lineNo);
+          return;
+        }
+
+        const assignMatch = s.match(/^([a-zA-Z_]\w*)\s*(\+=|-=|\*=|\/=|%=|=)\s*(.+)$/);
+        if (assignMatch) {
+          const [, name, op, valExpr] = assignMatch;
+          const rhs = this.evalExpr(valExpr, scope);
+          if (!scope[name]) scope[name] = { type: 'int', value: 0, addr: this.allocAddr() };
+          if (op === '=') scope[name].value = rhs;
+          else if (op === '+=') scope[name].value += rhs;
+          else if (op === '-=') scope[name].value -= rhs;
+          else if (op === '*=') scope[name].value *= rhs;
+          else if (op === '/=') scope[name].value /= rhs;
+          else if (op === '%=') scope[name].value %= rhs;
+          if (scope[name].type === 'int' || scope[name].type === 'long') {
+            scope[name].value = Math.trunc(Number(scope[name].value));
+          }
+          this.recordTrace(lineNo);
+        }
+      }
+    }
+
+    let debugSession = null;
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-800 border-slate-700 text-slate-100',
+        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+        reward: 'bg-amber-950/95 border-amber-500/60 text-amber-200',
+        error: 'bg-rose-950/95 border-rose-500/60 text-rose-200'
+      };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-tab flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white'
+          : 'nav-tab flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white';
+      });
+      if (tabId === 'ide') updateLineNumbers();
+    }
+
+    function updateHUD() {
+      const rankName = RANKS[Math.min(gameState.level - 1, RANKS.length - 1)];
+      const xpNeed = xpNeededForLevel(gameState.level);
+      const pct = Math.min(100, Math.round((gameState.xp / xpNeed) * 100));
+
+      document.getElementById('hud-level-badge').textContent = `LVL ${gameState.level} • ${rankName}`;
+      document.getElementById('hud-xp-bar').style.width = `${pct}%`;
+      document.getElementById('hud-xp-text').textContent = `${gameState.xp}/${xpNeed} XP`;
+      document.getElementById('hud-streak').textContent = `${gameState.streak || 1}d`;
+      document.getElementById('hud-coins').textContent = gameState.coins;
+      document.getElementById('hud-diamonds').textContent = gameState.diamonds;
+      document.getElementById('hud-account-avatar').textContent = gameState.activeAvatar;
+      document.getElementById('hud-account-name').textContent = (gameState.account && gameState.account.name) || 'Guest Dev';
+      renderStreakSection();
+      document.getElementById('hud-completed').textContent = `${gameState.completed.length}/330`;
+      document.getElementById('stat-coins-total').textContent = gameState.coins;
+      document.getElementById('stat-streak').textContent = gameState.completed.length;
+      document.getElementById('shop-coins').textContent = gameState.coins;
+      document.getElementById('shop-diamonds').textContent = gameState.diamonds;
+      document.getElementById('profile-rank').textContent = `Level ${gameState.level}: ${rankName}`;
+      document.getElementById('profile-avatar').textContent = gameState.activeAvatar;
+
+      const nextPending = PRACTICALS.find(p => !gameState.completed.includes(p.id)) || PRACTICALS[0];
+      document.getElementById('next-quest-btn-label').textContent = `Start Practical #${nextPending.id}`;
+
+      document.body.className = `min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 ${gameState.activeTheme || ''}`;
+    }
+
+    function renderUnitsGrid() {
+      const grid = document.getElementById('units-grid');
+      grid.innerHTML = UNIT_META.map(u => {
+        const total = u.range[1] - u.range[0] + 1;
+        const done = countInRange(gameState, u.range[0], u.range[1]);
+        const pct = Math.round((done / total) * 100);
+        return `
+          <button onclick="jumpToUnit('${u.id}')" class="text-left card-surface hover:border-indigo-500/60 rounded-2xl p-4 transition-all group">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">#${u.range[0]}–${u.range[1]}</span>
+              <span class="text-xs font-bold ${pct === 100 ? 'text-emerald-400' : 'text-cyan-400'}">${done}/${total} (${pct}%)</span>
+            </div>
+            <h4 class="font-bold text-sm sm:text-base text-white group-hover:text-indigo-300 transition-colors">${u.title}</h4>
+            <p class="text-xs text-slate-400 mt-1 line-clamp-2">${u.desc}</p>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-3">
+              <div class="h-full bg-gradient-to-r ${u.color} transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function jumpToUnit(unitId) {
+      document.getElementById('filter-unit').value = unitId;
+      renderPracticalsGrid();
+      switchTab('practicals');
+    }
+
+    function openNextPractical() {
+      const nextPending = PRACTICALS.find(p => !gameState.completed.includes(p.id)) || PRACTICALS[0];
+      loadPracticalIntoIDE(nextPending.id);
+      switchTab('ide');
+    }
+
+    function renderPracticalsGrid() {
+      const search = document.getElementById('filter-search').value.trim().toLowerCase();
+      const unit = document.getElementById('filter-unit').value;
+      const level = document.getElementById('filter-level').value;
+      const status = document.getElementById('filter-status').value;
+
+      const filtered = PRACTICALS.filter(p => {
+        if (unit !== 'all' && p.unit !== unit) return false;
+        if (level !== 'all' && p.level !== level) return false;
+        const isDone = gameState.completed.includes(p.id);
+        if (status === 'completed' && !isDone) return false;
+        if (status === 'pending' && isDone) return false;
+        if (search && !String(p.id).includes(search) && !p.title.toLowerCase().includes(search) && !p.unit.toLowerCase().includes(search)) return false;
+        return true;
+      });
+
+      document.getElementById('filtered-count-badge').textContent = `Showing ${filtered.length} / 330`;
+      const grid = document.getElementById('practicals-grid');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full card-surface rounded-2xl p-8 text-center text-slate-400 text-sm">No practicals match your filters. Try clearing the search box.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const done = gameState.completed.includes(p.id);
+        return `
+          <div class="card-surface rounded-2xl p-4 flex flex-col justify-between gap-3 ${done ? 'border-emerald-500/40 bg-emerald-950/10' : 'hover:border-indigo-500/50'} transition-all">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-lg ${done ? 'bg-emerald-500/20 text-emerald-300' : 'bg-indigo-500/20 text-indigo-300'}">#${p.id}</span>
+                <div class="flex items-center gap-1.5 text-[11px] font-semibold">
+                  <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">${p.unit}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-800 text-cyan-300">${p.level}</span>
+                </div>
+              </div>
+              <h4 class="font-semibold text-sm text-white leading-snug">${p.title}</h4>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+              <span class="text-xs font-mono text-amber-300 font-bold">+${p.coins} 🪙 • +${p.xp} XP</span>
+              <button onclick="openPracticalFromList(${p.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold ${done ? 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/40' : 'btn-primary'}">
+                ${done ? 'Review / Replay ✓' : 'Learn & Code →'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPracticalFromList(id) {
+      loadPracticalIntoIDE(id);
+      switchTab('ide');
+    }
+
+    function loadPracticalIntoIDE(id) {
+      const p = PRACTICALS.find(item => item.id === id) || PRACTICALS[0];
+      gameState.activePracticalId = p.id;
+      saveState();
+
+      document.getElementById('ide-quest-badge').textContent = `#${p.id}`;
+      document.getElementById('ide-quest-title').textContent = p.title;
+      document.getElementById('ide-quest-meta').textContent = `${p.unit} • ${p.level} • +${p.coins} 🪙 • +${p.xp} XP`;
+
+      document.getElementById('guide-understand').textContent = p.understand;
+      document.getElementById('guide-ipo').innerHTML = `
+        <div><strong class="text-slate-200">Input:</strong> ${p.ipo.input}</div>
+        <div><strong class="text-slate-200">Process:</strong> ${p.ipo.process}</div>
+        <div><strong class="text-slate-200">Output:</strong> ${p.ipo.output}</div>
+      `;
+      document.getElementById('guide-algo').innerHTML = p.algo.map(step => `<li>${step}</li>`).join('');
+      document.getElementById('guide-pseudo').textContent = p.pseudo;
+      document.getElementById('guide-c-note').textContent = p.cNote;
+      document.getElementById('guide-sample-in').textContent = p.sampleIn || '(none)';
+      document.getElementById('guide-sample-out').textContent = p.sampleOut;
+
+      const editor = document.getElementById('code-editor');
+      editor.value = gameState.savedCode[p.id] || p.starterCode;
+      document.getElementById('stdin-input').value = p.sampleIn || '';
+      stopDebugMode();
+      updateLineNumbers();
+
+      const done = gameState.completed.includes(p.id);
+      const btnText = document.getElementById('complete-btn-text');
+      btnText.textContent = done ? 'Completed ✓ (Re-run Ready)' : `Submit & Claim +${p.coins} 🪙`;
+    }
+
+    function updateLineNumbers(activeLine = -1, errorLine = -1) {
+      const editor = document.getElementById('code-editor');
+      const lines = editor.value.split('\n');
+      const gutter = document.getElementById('line-numbers');
+      gutter.innerHTML = lines.map((_, i) => {
+        const n = i + 1;
+        let cls = 'line-num-row';
+        if (n === activeLine) cls += ' active-debug';
+        if (n === errorLine) cls += ' error-line';
+        return `<div class="${cls}">${n === activeLine ? '▶' : ''}<span>${n}</span></div>`;
+      }).join('');
+    }
+
+    function setCompilerStatus(text, state = 'idle') {
+      const bar = document.getElementById('compiler-status-bar');
+      const dotColors = { idle: 'bg-slate-500', ok: 'bg-emerald-400', warn: 'bg-amber-400', err: 'bg-rose-500' };
+      bar.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColors[state] || dotColors.idle}"></span><span>${text}</span>`;
+    }
+
+    async function runCode(compileOnly = false) {
+      const code = document.getElementById('code-editor').value;
+      const stdin = document.getElementById('stdin-input').value;
+      const engine = document.getElementById('compiler-engine').value;
+      const outEl = document.getElementById('console-output');
+
+      gameState.savedCode[gameState.activePracticalId] = code;
+      saveState();
+
+      if (engine === 'cloud' && !compileOnly) {
+        setCompilerStatus('Compiling via Cloud GCC...', 'warn');
+        outEl.textContent = 'Sending to Cloud GCC compiler...';
+        try {
+          const resp = await fetch('https://wandbox.org/api/compile.json', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ compiler: 'gcc-head', code, stdin })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data.compiler_error) {
+              outEl.className = 'flex-1 min-h-[120px] max-h-[200px] overflow-y-auto bg-slate-950/80 border border-rose-500/40 rounded-xl p-2.5 font-mono text-xs text-rose-300 whitespace-pre-wrap';
+              outEl.textContent = data.compiler_error;
+              setCompilerStatus('Cloud GCC Compilation Error', 'err');
+              playErrorSound();
+              return false;
+            }
+            outEl.className = 'flex-1 min-h-[120px] max-h-[200px] overflow-y-auto bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 font-mono text-xs text-emerald-300 whitespace-pre-wrap';
+            outEl.textContent = data.program_output || '(Program exited with 0, no output)';
+            setCompilerStatus('Cloud GCC Executed Successfully (0 errors)', 'ok');
+            playTone(660, 0.1, 'sine', 0.06);
+            return true;
+          }
+        } catch (e) {
+          showToast('Cloud GCC unreachable; switched to Built-in C++ VM.', 'info');
+        }
+      }
+
+      const vm = new CppVM(code, stdin);
+      const res = vm.run();
+
+      if (!res.ok) {
+        const firstErr = res.errors[0];
+        updateLineNumbers(-1, firstErr ? firstErr.line : -1);
+        outEl.className = 'flex-1 min-h-[120px] max-h-[200px] overflow-y-auto bg-slate-950/80 border border-rose-500/40 rounded-xl p-2.5 font-mono text-xs text-rose-300 whitespace-pre-wrap';
+        outEl.textContent = res.errors.map(e => `Line ${e.line}: error: ${e.msg}`).join('\n');
+        setCompilerStatus(`Compilation failed (${res.errors.length} error)`, 'err');
+        playErrorSound();
+        return false;
+      }
+
+      updateLineNumbers(-1, -1);
+      if (compileOnly) {
+        outEl.className = 'flex-1 min-h-[120px] max-h-[200px] overflow-y-auto bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 font-mono text-xs text-cyan-300 whitespace-pre-wrap';
+        outEl.textContent = 'Build succeeded: 0 errors, 0 warnings.\nClick "Run Code" or "Debug" to execute.';
+        setCompilerStatus('Compiled cleanly (0 errors)', 'ok');
+        playTone(587.33, 0.1, 'triangle', 0.05);
+        return true;
+      }
+
+      outEl.className = 'flex-1 min-h-[120px] max-h-[200px] overflow-y-auto bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 font-mono text-xs text-emerald-300 whitespace-pre-wrap';
+      outEl.textContent = res.output || '(Program exited with code 0, no output)';
+      setCompilerStatus('Executed via Built-in C++ VM (exit 0)', 'ok');
+      renderWatchVars(vm.snapshotVars());
+      playTone(660, 0.1, 'sine', 0.06);
+      return true;
+    }
+
+    function renderWatchVars(vars) {
+      const tbody = document.getElementById('debug-watch-body');
+      if (!vars || vars.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" class="py-3 text-center text-slate-500">No active variables yet</td></tr>';
+        return;
+      }
+      tbody.innerHTML = vars.map(v => `
+        <tr class="border-b border-slate-800/60">
+          <td class="py-1 text-cyan-300 font-semibold">${v.name} <span class="text-[10px] text-slate-500">(${v.type})</span></td>
+          <td class="py-1 text-amber-300">${v.value}</td>
+          <td class="py-1 text-slate-500 text-[10px]">${v.addr}</td>
+        </tr>
+      `).join('');
+    }
+
+    function startDebugMode() {
+      const code = document.getElementById('code-editor').value;
+      const stdin = document.getElementById('stdin-input').value;
+      const vm = new CppVM(code, stdin);
+      const res = vm.run();
+
+      if (!res.ok) {
+        runCode(false);
+        return;
+      }
+      if (res.trace.length === 0) {
+        showToast('Nothing to step through in main().', 'info');
+        return;
+      }
+
+      debugSession = { trace: res.trace, idx: 0 };
+      document.getElementById('btn-debug-step').classList.remove('hidden');
+      document.getElementById('btn-debug-stop').classList.remove('hidden');
+      document.getElementById('btn-debug-start').classList.add('hidden');
+      applyDebugStep();
+      setCompilerStatus('Debugger active — click Step to trace execution', 'warn');
+    }
+
+    function applyDebugStep() {
+      if (!debugSession) return;
+      const snap = debugSession.trace[debugSession.idx];
+      updateLineNumbers(snap.line, -1);
+      document.getElementById('debug-line-badge').textContent = `Line ${snap.line} (${debugSession.idx + 1}/${debugSession.trace.length})`;
+      document.getElementById('console-output').textContent = snap.output || '(waiting for output...)';
+      renderWatchVars(snap.vars);
+      playTone(440 + debugSession.idx * 20, 0.05, 'sine', 0.04);
+    }
+
+    function nextDebugStep() {
+      if (!debugSession) return;
+      if (debugSession.idx + 1 < debugSession.trace.length) {
+        debugSession.idx++;
+        applyDebugStep();
+      } else {
+        showToast('Debugger reached end of main()!', 'success');
+        stopDebugMode();
+      }
+    }
+
+    function stopDebugMode() {
+      debugSession = null;
+      document.getElementById('btn-debug-step').classList.add('hidden');
+      document.getElementById('btn-debug-stop').classList.add('hidden');
+      document.getElementById('btn-debug-start').classList.remove('hidden');
+      document.getElementById('debug-line-badge').textContent = 'Idle';
+      updateLineNumbers(-1, -1);
+    }
+
+    async function completeActivePractical() {
+      const ok = await runCode(false);
+      if (!ok) {
+        showToast('Fix compilation errors before claiming your reward!', 'error');
+        return;
+      }
+
+      const p = PRACTICALS.find(item => item.id === gameState.activePracticalId);
+      if (!p) return;
+
+      if (gameState.completed.includes(p.id)) {
+        showToast(`Practical #${p.id} already completed! Practice anytime.`, 'info');
+        return;
+      }
+
+      gameState.completed.push(p.id);
+      gameState.coins += p.coins;
+      gameState.xp += p.xp;
+      updateDailyStreakOnSolve();
+      playCoinSound();
+
+      let leveledUp = false;
+      let diamondsGained = 0;
+
+      while (gameState.xp >= xpNeededForLevel(gameState.level)) {
+        gameState.xp -= xpNeededForLevel(gameState.level);
+        gameState.level += 1;
+        leveledUp = true;
+        const bonus = gameState.level % 5 === 0 ? 5 : 2;
+        gameState.diamonds += bonus;
+        diamondsGained += bonus;
+      }
+
+      const unitObj = UNIT_META.find(u => u.id === p.unit);
+      if (unitObj) {
+        const total = unitObj.range[1] - unitObj.range[0] + 1;
+        const done = countInRange(gameState, unitObj.range[0], unitObj.range[1]);
+        if (done === total) {
+          gameState.diamonds += 10;
+          diamondsGained += 10;
+          showToast(`🏆 ${unitObj.id} Complete! +10 💎 Bonus!`, 'reward');
+        }
+      }
+
+      saveState();
+      updateHUD();
+      renderUnitsGrid();
+      renderPracticalsGrid();
+      renderRewardsAndShop();
+
+      document.getElementById('complete-btn-text').textContent = 'Completed ✓ (Re-run Ready)';
+      showToast(`Quest #${p.id} Cleared! +${p.coins} 🪙  +${p.xp} XP`, 'reward');
+
+      if (leveledUp) {
+        playLevelUpSound();
+        showToast(`🎉 LEVEL UP! Reached Level ${gameState.level} (+${diamondsGained} 💎)`, 'success');
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+        }
+      }
+    }
+
+    function renderRewardsAndShop() {
+      const badgesGrid = document.getElementById('badges-grid');
+      badgesGrid.innerHTML = BADGES.map(b => {
+        const unlocked = b.check(gameState);
+        return `
+          <div class="elevated-surface rounded-xl p-3 flex items-start gap-3 ${unlocked ? 'border-amber-500/50 bg-amber-500/5' : 'opacity-50'}">
+            <div class="text-2xl">${b.icon}</div>
+            <div>
+              <div class="font-bold text-xs text-white">${b.name} ${unlocked ? '✓' : ''}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${b.desc}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const shopGrid = document.getElementById('shop-grid');
+      shopGrid.innerHTML = SHOP_ITEMS.map(item => {
+        const owned = gameState.owned.includes(item.id);
+        const equipped = (item.type === 'theme' && gameState.activeTheme === item.value) ||
+                         (item.type === 'avatar' && gameState.activeAvatar === item.value);
+        const icon = item.costType === 'diamonds' ? '💎' : '🪙';
+        return `
+          <div class="elevated-surface rounded-xl p-4 flex flex-col justify-between gap-3">
+            <div class="flex items-center gap-3">
+              ${item.type === 'theme'
+                ? `<div class="w-10 h-10 rounded-xl ${item.preview} border border-white/20"></div>`
+                : `<div class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-xl">${item.preview}</div>`
+              }
+              <div>
+                <div class="font-bold text-xs text-white">${item.name}</div>
+                <div class="text-[11px] text-slate-400 uppercase">${item.type}</div>
+              </div>
+            </div>
+            <button onclick="handleShopClick('${item.id}')" class="w-full py-2 rounded-xl text-xs font-bold ${equipped ? 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/40' : owned ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'btn-primary'}">
+              ${equipped ? 'Equipped ✓' : owned ? 'Equip' : `Unlock • ${item.cost} ${icon}`}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleShopClick(itemId) {
+      const item = SHOP_ITEMS.find(i => i.id === itemId);
+      if (!item) return;
+
+      if (!gameState.owned.includes(item.id)) {
+        if (item.costType === 'coins') {
+          if (gameState.coins < item.cost) {
+            showToast(`Need ${item.cost} 🪙 Coins! Complete more practicals.`, 'error');
+            return;
+          }
+          gameState.coins -= item.cost;
+        } else {
+          if (gameState.diamonds < item.cost) {
+            showToast(`Need ${item.cost} 💎 Diamonds! Level up to earn Diamonds.`, 'error');
+            return;
+          }
+          gameState.diamonds -= item.cost;
+        }
+        gameState.owned.push(item.id);
+        playCoinSound();
+        showToast(`Unlocked ${item.name}!`, 'success');
+      }
+
+      if (item.type === 'theme') gameState.activeTheme = item.value;
+      if (item.type === 'avatar') gameState.activeAvatar = item.value;
+
+      saveState();
+      updateHUD();
+      renderRewardsAndShop();
+    }
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    ['filter-search', 'filter-unit', 'filter-level', 'filter-status'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderPracticalsGrid);
+      document.getElementById(id).addEventListener('change', renderPracticalsGrid);
+    });
+
+    document.getElementById('sound-toggle').addEventListener('click', () => {
+      gameState.sound = !gameState.sound;
+      saveState();
+      document.getElementById('sound-toggle').innerHTML = `<i data-lucide="${gameState.sound ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
+      lucide.createIcons();
+    });
+
+    const editor = document.getElementById('code-editor');
+    editor.addEventListener('input', () => updateLineNumbers());
+    editor.addEventListener('keydown', e => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+        editor.value = editor.value.substring(0, start) + '  ' + editor.value.substring(end);
+        editor.selectionStart = editor.selectionEnd = start + 2;
+        updateLineNumbers();
+      }
+    });
+
+    document.getElementById('btn-compile').addEventListener('click', () => runCode(true));
+    document.getElementById('btn-run').addEventListener('click', () => runCode(false));
+    document.getElementById('btn-debug-start').addEventListener('click', startDebugMode);
+    document.getElementById('btn-debug-step').addEventListener('click', nextDebugStep);
+    document.getElementById('btn-debug-stop').addEventListener('click', stopDebugMode);
+    document.getElementById('btn-complete-quest').addEventListener('click', completeActivePractical);
+
+    document.getElementById('btn-reset-code').addEventListener('click', () => {
+      const p = PRACTICALS.find(item => item.id === gameState.activePracticalId);
+      if (p) {
+        editor.value = p.starterCode;
+        delete gameState.savedCode[p.id];
+        saveState();
+        updateLineNumbers();
+        showToast('Reset to starter C++ template.', 'info');
+      }
+    });
+
+    document.getElementById('load-starter-btn').addEventListener('click', () => {
+      const p = PRACTICALS.find(item => item.id === gameState.activePracticalId);
+      if (p) {
+        editor.value = p.starterCode;
+        updateLineNumbers();
+      }
+    });
+
+    document.getElementById('apply-sample-input-btn').addEventListener('click', () => {
+      const p = PRACTICALS.find(item => item.id === gameState.activePracticalId);
+      if (p) document.getElementById('stdin-input').value = p.sampleIn || '';
+    });
+
+    document.getElementById('clear-stdin-btn').addEventListener('click', () => {
+      document.getElementById('stdin-input').value = '';
+    });
+    document.getElementById('clear-output-btn').addEventListener('click', () => {
+      document.getElementById('console-output').textContent = '';
+    });
+
+    document.getElementById('toggle-guide-btn').addEventListener('click', () => {
+      const guide = document.getElementById('ide-guide-panel');
+      const editorCol = document.getElementById('ide-editor-col');
+      const hidden = guide.classList.toggle('hidden');
+      editorCol.className = hidden ? 'xl:col-span-12 flex flex-col gap-4' : 'xl:col-span-8 flex flex-col gap-4';
+    });
+
+    document.getElementById('prev-quest-btn').addEventListener('click', () => {
+      const prev = Math.max(1, gameState.activePracticalId - 1);
+      loadPracticalIntoIDE(prev);
+    });
+    document.getElementById('next-quest-btn').addEventListener('click', () => {
+      const next = Math.min(330, gameState.activePracticalId + 1);
+      loadPracticalIntoIDE(next);
+    });
+
+    function updateDailyStreakOnSolve() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (gameState.lastActiveDate !== today) {
+        const prev = new Date(gameState.lastActiveDate);
+        const curr = new Date(today);
+        const diffDays = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
+        if (diffDays === 1) {
+          gameState.streak = (gameState.streak || 1) + 1;
+        } else if (diffDays > 1) {
+          gameState.streak = 1;
+        }
+        gameState.lastActiveDate = today;
+        if (gameState.streak > (gameState.bestStreak || 1)) {
+          gameState.bestStreak = gameState.streak;
+        }
+      }
+    }
+
+    function renderStreakSection() {
+      const s = gameState.streak || 1;
+      const b = gameState.bestStreak || s;
+      document.getElementById('streak-days-text').textContent = `${s} ${s === 1 ? 'Day' : 'Days'}`;
+      document.getElementById('streak-best-text').textContent = b;
+
+      const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+      const activeCount = Math.min(7, s);
+      document.getElementById('streak-week-days').innerHTML = days.map((d, idx) => {
+        const lit = idx < activeCount;
+        return `<div class="w-8 h-8 rounded-xl flex flex-col items-center justify-center text-[11px] font-bold border ${lit ? 'bg-orange-500 text-white border-orange-600 shadow-sm' : 'bg-slate-100 text-slate-400 border-slate-200'}">${lit ? '🔥' : d}</div>`;
+      }).join('');
+
+      const today = new Date().toISOString().slice(0, 10);
+      const claimBtn = document.getElementById('claim-daily-streak-btn');
+      if (gameState.lastDailyClaim === today) {
+        claimBtn.textContent = 'Checked In Today ✓';
+        claimBtn.disabled = true;
+        claimBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 cursor-default';
+      } else {
+        claimBtn.textContent = 'Claim Daily Check-in (+15 🪙)';
+        claimBtn.disabled = false;
+        claimBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-orange-500 hover:bg-orange-600 text-white shadow-sm';
+      }
+    }
+
+    document.getElementById('claim-daily-streak-btn').addEventListener('click', () => {
+      const today = new Date().toISOString().slice(0, 10);
+      if (gameState.lastDailyClaim === today) return;
+      gameState.lastDailyClaim = today;
+      gameState.coins += 15;
+      playCoinSound();
+      saveState();
+      updateHUD();
+      showToast('🔥 Daily Streak Check-in! +15 🪙', 'reward');
+    });
+
+    // Account Modal Logic
+    function openAccountModal() {
+      const acc = gameState.account || {};
+      document.getElementById('acc-name').value = acc.name || '';
+      document.getElementById('acc-roll').value = acc.roll || '';
+      document.getElementById('acc-branch').value = acc.branch || 'FY B.Tech CSE (AIML)';
+      document.getElementById('acc-college').value = acc.college || '';
+      renderSavedAccountsList();
+      document.getElementById('account-modal').classList.remove('hidden');
+    }
+
+    function renderSavedAccountsList() {
+      const listEl = document.getElementById('saved-accounts-list');
+      let allAccounts = {};
+      try { allAccounts = JSON.parse(localStorage.getItem('ctp_accounts_v1') || '{}'); } catch (e) {}
+      const keys = Object.keys(allAccounts);
+      if (keys.length === 0) {
+        listEl.innerHTML = '<div class="text-xs text-slate-400">No saved accounts yet. Save above to create one!</div>';
+        return;
+      }
+      listEl.innerHTML = keys.map(k => {
+        const a = allAccounts[k];
+        const isCurrent = k === currentAccountKey;
+        return `
+          <button type="button" onclick="switchAccount('${k.replace(/'/g, "\'")}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl border text-xs ${isCurrent ? 'bg-indigo-50 border-indigo-300 text-indigo-800 font-bold' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'}">
+            <span>${a.activeAvatar || '🧑‍💻'} ${k} (${(a.completed || []).length}/330)</span>
+            <span>LVL ${a.level || 1} • 🪙${a.coins || 0}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchAccount(key) {
+      try {
+        const allAccounts = JSON.parse(localStorage.getItem('ctp_accounts_v1') || '{}');
+        if (allAccounts[key]) {
+          currentAccountKey = key;
+          gameState = { ...gameState, ...allAccounts[key] };
+          localStorage.setItem('ctp_active_account', key);
+          updateHUD();
+          renderUnitsGrid();
+          renderPracticalsGrid();
+          renderRewardsAndShop();
+          loadPracticalIntoIDE(gameState.activePracticalId || 1);
+          renderTutorMessages();
+          document.getElementById('account-modal').classList.add('hidden');
+          showToast(`Switched to ${key}'s profile!`, 'success');
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById('account-btn').addEventListener('click', openAccountModal);
+    document.getElementById('close-account-modal').addEventListener('click', () => {
+      document.getElementById('account-modal').classList.add('hidden');
+    });
+    document.getElementById('account-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('acc-name').value.trim() || 'Student Dev';
+      gameState.account = {
+        name,
+        roll: document.getElementById('acc-roll').value.trim(),
+        branch: document.getElementById('acc-branch').value.trim(),
+        college: document.getElementById('acc-college').value.trim()
+      };
+      saveState();
+      updateHUD();
+      document.getElementById('account-modal').classList.add('hidden');
+      showToast(`Profile saved for ${name}!`, 'success');
+    });
+
+    // AI Tutor Doubt Solver Logic
+    function generateTutorReply(question) {
+      const q = question.toLowerCase();
+      const p = PRACTICALS.find(item => item.id === gameState.activePracticalId) || PRACTICALS[0];
+      const code = document.getElementById('code-editor').value;
+
+      if (q.includes('debug') || q.includes('bug') || q.includes('error') || q.includes('check my')) {
+        const vm = new CppVM(code, document.getElementById('stdin-input').value);
+        const errs = vm.compileCheck();
+        if (errs.length > 0) {
+          return `I scanned your code for **Practical #${p.id} (${p.title})** and found ${errs.length} compiler issue(s):\n` +
+            errs.map(e => `• **Line ${e.line}**: ${e.msg}`).join('\n') +
+            `\n\nFix those lines first, then click **Compile** or **Debug** to watch your variables step-by-step!`;
+        }
+        return `Your syntax for **Practical #${p.id}** compiled cleanly with 0 errors! ✅\n\nTo verify your logic:\n1. Check your **Program Input (cin)** matches what your code expects.\n2. Click **Debug** and then **Step** to watch each variable's value and memory address update line-by-line.`;
+      }
+
+      if (q.includes('pointer') || q.includes('&') || q.includes('address')) {
+        return `**Pointers in C/C++ (Unit 4):**\n• \`&\` (Address-of): Gives the memory location of a variable (e.g., \`&x\` might be \`0x7ffe0010\`).\n• \`*\` (Dereference): Accesses or modifies the value stored at that address.\n• Example: \`int x = 10; int *p = &x; *p = 20;\` changes \`x\` to \`20\`!\nTry Practical #196–#205 in the **Debug** mode to watch addresses in the Memory Watch table.`;
+      }
+
+      if (q.includes('oop') || q.includes('class') || q.includes('object') || q.includes('inherit')) {
+        return `**Object-Oriented Programming (Unit 5):**\n• A **Class** is a blueprint (data members + member functions).\n• An **Object** is a real instance of that class (e.g., \`Student s1;\`).\n• **Encapsulation**: Keep data \`private\` and expose \`public\` getter/setter methods.\n• **Inheritance**: \`class Student : public Person\` reuses properties of \`Person\`.`;
+      }
+
+      if (q.includes('aiml') || q.includes('perceptron') || q.includes('regression') || q.includes('289')) {
+        return `**AIML Practicals (281–300):**\nThese connect C++ fundamentals to AI math! For example, in **Practical #289 (Perceptron)**:\n• Weighted sum: \`z = (x1 * w1) + (x2 * w2) + bias\`\n• Threshold activation: outputs \`1\` if \`z >= 0\`, else \`0\`.\nYou are building the exact mathematical building blocks behind neural networks!`;
+      }
+
+      if (q.includes('c equivalent') || q.includes('printf') || q.includes('scanf')) {
+        return `**C vs C++ for Practical #${p.id}:**\n• C++ uses \`#include <iostream>\`, \`cout << ...\`, and \`cin >> ...\`.\n• C uses \`#include <stdio.h>\`, \`printf("...", var)\`, and \`scanf("%d", &var)\`.\n• Note: ${p.cNote}`;
+      }
+
+      return `**Guide for Practical #${p.id} — ${p.title}** (${p.unit}, ${p.level}):\n\n` +
+        `**1. Understand:** ${p.understand}\n` +
+        `**2. IPO:** Input: ${p.ipo.input} → Process: ${p.ipo.process} → Output: ${p.ipo.output}\n` +
+        `**3. Algorithm Steps:**\n${p.algo.map((s, i) => `${i + 1}. ${s}`).join('\n')}\n\n` +
+        `Try writing this in the **C++ Runner & Debug** tab, or ask me to *"Debug my current code"* if you hit an error!`;
+    }
+
+    function renderTutorMessages() {
+      const container = document.getElementById('tutor-messages');
+      const p = PRACTICALS.find(item => item.id === gameState.activePracticalId) || PRACTICALS[0];
+      document.getElementById('tutor-context-title').textContent = `Practical #${p.id}: ${p.title}`;
+
+      if (!gameState.tutorHistory || gameState.tutorHistory.length === 0) {
+        gameState.tutorHistory = [{
+          role: 'ai',
+          text: `Hi ${(gameState.account && gameState.account.name) || 'there'}! 👋 I'm your **CTP AI Doubt Tutor**. Ask me about any of the **330 practicals**, compiler errors, pointers, OOP, or AIML concepts!`
+        }];
+      }
+
+      container.innerHTML = gameState.tutorHistory.map(m => {
+        const isUser = m.role === 'user';
+        const formatted = m.text
+          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+          .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-200 text-indigo-800 font-mono text-[11px]">$1</code>')
+          .replace(/\n/g, '<br>');
+        return `
+          <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed shadow-sm ${isUser ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-800'}">
+              ${formatted}
+            </div>
+          </div>
+        `;
+      }).join('');
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function sendTutorQuickPrompt(text) {
+      gameState.tutorHistory.push({ role: 'user', text });
+      const reply = generateTutorReply(text);
+      gameState.tutorHistory.push({ role: 'ai', text: reply });
+      saveState();
+      renderTutorMessages();
+    }
+
+    document.getElementById('tutor-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('tutor-input');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      sendTutorQuickPrompt(val);
+    });
+
+    document.getElementById('tutor-attach-code-btn').addEventListener('click', () => {
+      sendTutorQuickPrompt('Debug and review my current code in the editor');
+    });
+
+    document.getElementById('clear-tutor-chat-btn').addEventListener('click', () => {
+      gameState.tutorHistory = [];
+      saveState();
+      renderTutorMessages();
+    });
+
+    document.getElementById('ask-tutor-from-ide-btn').addEventListener('click', () => {
+      switchTab('tutor');
+      renderTutorMessages();
+    });
+
+    function getAllStudentProfiles() {
+      let allAccounts = {};
+      try {
+        allAccounts = JSON.parse(localStorage.getItem('ctp_accounts_v1') || '{}');
+      } catch (e) {}
+      const key = (gameState.account && gameState.account.name) || 'Guest Dev';
+      allAccounts[key] = gameState;
+      return Object.entries(allAccounts).map(([name, data]) => {
+        const completedCount = (data.completed || []).length;
+        const level = data.level || 1;
+        const coins = data.coins || 0;
+        const diamonds = data.diamonds || 0;
+        const streak = data.streak || 1;
+        const overallScore = completedCount * 100 + level * 50 + diamonds * 25 + coins + streak * 20;
+        return {
+          name,
+          avatar: data.activeAvatar || '🧑‍💻',
+          branch: (data.account && data.account.branch) || 'CSE (AIML)',
+          roll: (data.account && data.account.roll) || '',
+          streak,
+          coins,
+          diamonds,
+          completedCount,
+          level,
+          overallScore,
+          isCurrent: name === currentAccountKey
+        };
+      });
+    }
+
+    function renderLeaderboardList(elId, sortedList, metricFormatter) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (sortedList.length === 0) {
+        el.innerHTML = '<div class="text-xs text-slate-400 py-4 text-center">No student profiles yet.</div>';
+        return;
+      }
+      const medals = ['🥇', '🥈', '🥉'];
+      el.innerHTML = sortedList.map((stu, idx) => {
+        const rankBadge = idx < 3 ? `<span class="text-base">${medals[idx]}</span>` : `<span class="font-mono text-xs font-bold text-slate-500">#${idx + 1}</span>`;
+        return `
+          <div class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border ${stu.isCurrent ? 'bg-indigo-50 border-indigo-300' : 'elevated-surface'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-7 text-center shrink-0">${rankBadge}</div>
+              <div class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-base shrink-0">${stu.avatar}</div>
+              <div class="min-w-0">
+                <div class="font-bold text-xs sm:text-sm text-white truncate flex items-center gap-1.5">
+                  <span>${stu.name}</span>
+                  ${stu.isCurrent ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-600 text-white font-semibold">You</span>' : ''}
+                </div>
+                <div class="text-[11px] text-slate-400 truncate">${stu.branch}${stu.roll ? ' • ' + stu.roll : ''}</div>
+              </div>
+            </div>
+            <div class="font-mono font-bold text-xs sm:text-sm shrink-0">${metricFormatter(stu)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLeaderboard() {
+      const profiles = getAllStudentProfiles();
+      renderLeaderboardList(
+        'lb-streak-list',
+        [...profiles].sort((a, b) => b.streak - a.streak || b.overallScore - a.overallScore),
+        s => `<span class="text-orange-600">🔥 ${s.streak}d</span>`
+      );
+      renderLeaderboardList(
+        'lb-coins-list',
+        [...profiles].sort((a, b) => b.coins - a.coins || b.overallScore - a.overallScore),
+        s => `<span class="text-amber-700">🪙 ${s.coins}</span>`
+      );
+      renderLeaderboardList(
+        'lb-diamonds-list',
+        [...profiles].sort((a, b) => b.diamonds - a.diamonds || b.overallScore - a.overallScore),
+        s => `<span class="text-cyan-700">💎 ${s.diamonds}</span>`
+      );
+      renderLeaderboardList(
+        'lb-overall-list',
+        [...profiles].sort((a, b) => b.overallScore - a.overallScore),
+        s => `<span class="text-indigo-700">${s.completedCount}/330 • LVL ${s.level} (${s.overallScore} pts)</span>`
+      );
+    }
+
+    window.addEventListener('load', () => {
+      updateHUD();
+      renderUnitsGrid();
+      renderPracticalsGrid();
+      renderRewardsAndShop();
+      loadPracticalIntoIDE(gameState.activePracticalId || 1);
+      renderTutorMessages();
+      renderLeaderboard();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
